@@ -3,6 +3,7 @@
 0_ReadMe.txt
 0_ReadMe.md
 __tests__/test_ReadMe.txt
+.vscode
 
 # dependencies
 /node_modules
