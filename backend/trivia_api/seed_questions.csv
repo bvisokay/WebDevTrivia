@@ -1,0 +1,16 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+html,Which HTML element is used for the largest heading?,<h1>,<h6>,<heading>,<head>
+html,Which attribute provides alternative text for an image?,alt,title,src,longdesc
+html,Which element groups navigation links?,<nav>,<menu>,<links>,<aside>
+html,What does the 'defer' attribute on a <script> tag do?,Runs the script after the document is parsed,Prevents the script from running,Runs the script before the document is parsed,Loads the script only on user interaction
+css,Which CSS property changes the text color of an element?,color,font-color,text-color,foreground
+css,Which display value makes children lay out along a single axis?,flex,block,inline,table
+css,What is the default value of the position property?,static,relative,absolute,fixed
+css,Which unit is relative to the root element's font size?,rem,em,px,vh
+javascript,Which keyword declares a block-scoped variable that cannot be reassigned?,const,var,let,static
+javascript,What does typeof null return?,"""object""","""null""","""undefined""","""number"""
+javascript,Which array method returns a new array with the results of calling a function on every element?,map,forEach,filter,reduce
+javascript,What is the result of 0.1 + 0.2 === 0.3?,false,true,NaN,TypeError
+http,Which HTTP status code means 'Not Found'?,404,400,403,500
+http,Which HTTP method is idempotent and typically used to replace a resource?,PUT,POST,PATCH,CONNECT
+http,Which cookie attribute stops JavaScript from reading the cookie?,HttpOnly,Secure,SameSite,Path
