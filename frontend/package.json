@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "immer": "^11.2.26",
     "papaparse": "^5.7.2",
     "react": "^19.3.1",
