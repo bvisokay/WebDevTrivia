@@ -2,23 +2,46 @@
 
 The API runs from a git checkout on the server. The UI is built on your own machine and uploaded, so the server does not need Node.
 
-These steps use the subdomain `trivia.domain1.com`. Replace it with your own; a full domain works the same way.
+## Choose the address
+
+The app can live on a subdomain of a domain you already use, or on its own domain. Only the values below and the DNS records differ.
+
+| | Subdomain | Full domain |
+|---|---|---|
+| `SITE` (main hostname) | `trivia.domain1.com` | `domain2.com` |
+| `NAMES` (all hostnames) | `trivia.domain1.com` | `domain2.com www.domain2.com` |
+
+Set them in each shell you use, on the server and on your own machine. The commands below rely on them.
+
+```bash
+# Subdomain
+SITE=trivia.domain1.com
+NAMES="$SITE"
+
+# or full domain (leave out www.$SITE if you do not want www)
+SITE=domain2.com
+NAMES="$SITE www.$SITE"
+```
+
+The app must be at the root of its hostname. A path such as `domain1.com/trivia` is not supported.
+
+## Layout
 
 | Path on the server | |
 |---|---|
 | `/opt/web-dev-trivia` | git checkout, owned by your login user (backend and deploy files) |
 | `/opt/web-dev-trivia/backend/.venv` | API virtualenv |
-| `/var/www/trivia.domain1.com/html` | built UI, served by Nginx |
-| `/etc/nginx/conf.d/trivia.domain1.com.conf` | Nginx site |
+| `/var/www/$SITE/html` | built UI, served by Nginx |
+| `/etc/nginx/conf.d/$SITE.conf` | Nginx site |
 | `/etc/web-dev-trivia/env` | API environment (`env.example`) |
 | `/var/lib/web-dev-trivia/trivia.db` | SQLite database (systemd `StateDirectory`) |
 | `/var/lib/web-dev-trivia/backups/` | nightly gzip'd backups (14 kept) |
 
 Keep the checkout out of `/var/www`. Only the built UI belongs there, so a web server mistake cannot expose the source or `.git`.
 
-## How a subdomain shares the server's IP
+## How sites share the server's IP
 
-All sites listen on ports 80 and 443 of the same IP. Nginx compares the requested hostname with each `server_name` and uses the matching block. A new subdomain therefore needs a DNS record, its own file in `/etc/nginx/conf.d/`, and a certificate. The existing sites' files do not change.
+All sites listen on ports 80 and 443 of the same IP. Nginx compares the requested hostname with each `server_name` and uses the matching block. A new subdomain or domain therefore needs DNS, its own file in `/etc/nginx/conf.d/`, and a certificate. The existing sites' files do not change.
 
 uvicorn listens only on `127.0.0.1:8010`. Each app needs its own port. Check that it is free with `sudo ss -ltnp | grep :8010`; if it is taken, change it in both `web-dev-trivia.service` and the Nginx `upstream`.
 
@@ -28,7 +51,16 @@ SELinux is out of scope here. If it is enforcing, Nginx needs `httpd_can_network
 
 ### 1. DNS
 
-Add an `A` record for `trivia` pointing to the server's IPv4 address. Add an `AAAA` record only if the server is reachable over IPv6. Check it with `dig +short trivia.domain1.com`.
+Point every hostname in `NAMES` to the server's IPv4 address with an `A` record:
+
+- **Subdomain:** in `domain1.com`'s DNS, add a record for `trivia`.
+- **Full domain:** in `domain2.com`'s DNS, add a record for `@` (the domain itself) and, if you use it, one for `www`.
+
+Add matching `AAAA` records only if the server is reachable over IPv6. Before step 4, check that each name returns the server's IP:
+
+```bash
+for n in $NAMES; do echo "$n: $(dig +short "$n")"; done
+```
 
 ### 2. API (on the server)
 
@@ -63,14 +95,14 @@ sudo deploy/bin/trivia-admin seed
 On the server, create the web directory, owned by the user you connect as over SSH:
 
 ```bash
-sudo install -d -o "$USER" -g "$(id -gn)" /var/www/trivia.domain1.com /var/www/trivia.domain1.com/html
+sudo install -d -o "$USER" -g "$(id -gn)" "/var/www/$SITE" "/var/www/$SITE/html"
 ```
 
 On your own machine, in the project:
 
 ```bash
 (cd frontend && npm ci)      # first time, or when dependencies change
-deploy/bin/deploy-frontend user@server trivia.domain1.com
+deploy/bin/deploy-frontend user@server "$SITE"
 ```
 
 The script builds, uploads, and removes files left over from older builds. It stops if the target directory holds a different site.
@@ -79,10 +111,10 @@ The script builds, uploads, and removes files left over from older builds. It st
 
 ```bash
 cd /opt/web-dev-trivia
-sed 's/trivia\.domain1\.com/trivia.YOURDOMAIN.com/g' deploy/nginx/web-dev-trivia.conf \
-  | sudo tee /etc/nginx/conf.d/trivia.YOURDOMAIN.com.conf > /dev/null
+sed -e "s/@SITE@/$SITE/g" -e "s/@NAMES@/$NAMES/g" deploy/nginx/web-dev-trivia.conf \
+  | sudo tee "/etc/nginx/conf.d/$SITE.conf" > /dev/null
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx --redirect -d trivia.YOURDOMAIN.com
+sudo certbot --nginx --redirect -d "${NAMES// /,}"      # one certificate for all names
 ```
 
 Certbot edits the installed file the same way it did for your other sites: it adds the `listen 443 ssl` and certificate lines and a redirect from port 80. It renews this certificate along with the others. Do not copy the template over the installed file later, because that would remove Certbot's lines.
@@ -99,14 +131,14 @@ backend/.venv/bin/pip install ./backend
 sudo systemctl restart web-dev-trivia      # ExecStartPre runs `trivia-admin migrate`
 ```
 
-UI, on your own machine: `deploy/bin/deploy-frontend user@server trivia.domain1.com`
+UI, on your own machine: `deploy/bin/deploy-frontend user@server "$SITE"`
 
 When a release changes both, update the API first.
 
 ## Operations
 
 - Logs: `journalctl -u web-dev-trivia -f`
-- Health: `curl -s https://trivia.domain1.com/api/health`
+- Health: `curl -s "https://$SITE/api/health"`
 - Backup now: `sudo systemctl start web-dev-trivia-backup`
 - Restore: `sudo systemctl stop web-dev-trivia`, then `gunzip -c backups/trivia-….db.gz > trivia.db` (as `trivia`, inside `/var/lib/web-dev-trivia`), remove any `trivia.db-wal` and `trivia.db-shm`, then start the service.
 - Admin tasks: `sudo /opt/web-dev-trivia/deploy/bin/trivia-admin --help`

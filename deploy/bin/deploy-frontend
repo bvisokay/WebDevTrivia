@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Build the UI on this machine and upload it to the server.
-#   deploy/bin/deploy-frontend user@server trivia.domain1.com
+#   deploy/bin/deploy-frontend user@server trivia.domain1.com    (subdomain)
+#   deploy/bin/deploy-frontend user@server domain2.com           (full domain)
 # Uploads to /var/www/<site>/html, which must exist and be writable by the SSH user.
 set -euo pipefail
 if [ $# -ne 2 ]; then
-  echo "Usage: deploy-frontend <ssh-target> <site, e.g. trivia.domain1.com>" >&2
+  echo "Usage: deploy-frontend <ssh-target> <site, e.g. trivia.domain1.com or domain2.com>" >&2
   exit 2
 fi
 target=$1 site=$2
