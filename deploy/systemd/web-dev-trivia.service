@@ -1,0 +1,36 @@
+# /etc/systemd/system/web-dev-trivia.service
+[Unit]
+Description=Web Dev Trivia API (uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=trivia
+Group=trivia
+WorkingDirectory=/opt/web-dev-trivia/backend
+EnvironmentFile=/etc/web-dev-trivia/env
+# Creates /var/lib/web-dev-trivia owned by the service user
+StateDirectory=web-dev-trivia
+StateDirectoryMode=0750
+ExecStartPre=/opt/web-dev-trivia/backend/.venv/bin/trivia-admin migrate
+ExecStart=/opt/web-dev-trivia/backend/.venv/bin/uvicorn trivia_api.main:app \
+    --host 127.0.0.1 --port 8010 --workers 2 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+    --no-server-header
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/web-dev-trivia
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
