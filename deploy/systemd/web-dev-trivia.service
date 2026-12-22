@@ -7,13 +7,13 @@ After=network.target
 Type=simple
 User=trivia
 Group=trivia
-WorkingDirectory=/srv/web-dev-trivia/backend
+WorkingDirectory=/opt/web-dev-trivia/backend
 EnvironmentFile=/etc/web-dev-trivia/env
 # Creates /var/lib/web-dev-trivia owned by the service user
 StateDirectory=web-dev-trivia
 StateDirectoryMode=0750
-ExecStartPre=/srv/web-dev-trivia/backend/.venv/bin/trivia-admin migrate
-ExecStart=/srv/web-dev-trivia/backend/.venv/bin/uvicorn trivia_api.main:app \
+ExecStartPre=/opt/web-dev-trivia/backend/.venv/bin/trivia-admin migrate
+ExecStart=/opt/web-dev-trivia/backend/.venv/bin/uvicorn trivia_api.main:app \
     --host 127.0.0.1 --port 8010 --workers 2 \
     --proxy-headers --forwarded-allow-ips 127.0.0.1 \
     --no-server-header

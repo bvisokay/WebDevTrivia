@@ -7,4 +7,4 @@ Type=oneshot
 User=trivia
 Group=trivia
 StateDirectory=web-dev-trivia
-ExecStart=/srv/web-dev-trivia/deploy/bin/backup-db /var/lib/web-dev-trivia/trivia.db /var/lib/web-dev-trivia/backups 14
+ExecStart=/opt/web-dev-trivia/deploy/bin/backup-db /var/lib/web-dev-trivia/trivia.db /var/lib/web-dev-trivia/backups 14

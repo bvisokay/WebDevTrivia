@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Build the UI on this machine and upload it to the server.
+#   deploy/bin/deploy-frontend user@server trivia.domain1.com
+# Uploads to /var/www/<site>/html, which must exist and be writable by the SSH user.
+set -euo pipefail
+if [ $# -ne 2 ]; then
+  echo "Usage: deploy-frontend <ssh-target> <site, e.g. trivia.domain1.com>" >&2
+  exit 2
+fi
+target=$1 site=$2
+if [[ ! $site =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]; then
+  echo "Not a valid site name: $site" >&2
+  exit 2
+fi
+dest=/var/www/$site/html
+marker='<title>WebDev Trivia</title>'
+
+cd "$(dirname "$(readlink -f "$0")")/../../frontend"
+npm run build
+grep -qF "$marker" dist/index.html || { echo "dist/index.html does not contain $marker" >&2; exit 1; }
+
+# The last step deletes stale files, so refuse a directory that holds some other site.
+ssh "$target" "test -d '$dest' && { test -z \"\$(ls -A '$dest')\" || grep -qF '$marker' '$dest/index.html'; }" || {
+  echo "Stopped: could not confirm that $dest on $target exists and is empty or already holds this app." >&2
+  exit 1
+}
+
+# New assets first, then index.html, then clean up, so visitors never get a page whose assets are missing.
+opts=(-rltz --chmod=D755,F644)
+rsync "${opts[@]}" --exclude=/index.html dist/ "$target:$dest/"
+rsync "${opts[@]}" dist/index.html "$target:$dest/"
+rsync "${opts[@]}" --delete dist/ "$target:$dest/"
+echo "Deployed to https://$site"
