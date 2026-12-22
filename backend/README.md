@@ -1,0 +1,61 @@
+# Web Dev Trivia API
+
+FastAPI + SQLAlchemy 2 + SQLite. Players are anonymous. Only admins sign in, and only admins can change data.
+
+## Configuration
+
+Environment variables (see `trivia_api/config.py`):
+
+| Variable | Default | |
+|---|---|---|
+| `TRIVIA_DATABASE_URL` | `sqlite:///./data/trivia.db` | SQLite file (relative to the working dir) |
+| `TRIVIA_COOKIE_SECURE` | `true` | Set `false` for local http only |
+| `TRIVIA_SESSION_DAYS` | `14` | Session lifetime |
+
+## Admin CLI
+
+```bash
+trivia-admin migrate                      # create/upgrade schema (Alembic)
+trivia-admin create-admin EMAIL           # prompts for a password (min 8 chars)
+trivia-admin set-password EMAIL           # also signs out that user's sessions
+trivia-admin list-users | delete-user EMAIL
+trivia-admin seed [--force]               # starter questions from trivia_api/seed_questions.csv
+trivia-admin import-csv FILE.csv          # same format as the UI's Export; all rows validated first
+```
+
+`--password-stdin` reads the password from stdin, for scripts.
+
+## API
+
+Interactive docs: `/api/docs`.
+
+| Method | Path | Auth | |
+|---|---|---|---|
+| GET | `/api/health` | | |
+| POST | `/api/auth/login` | | `{email, password}` → sets `trivia_session` cookie |
+| POST | `/api/auth/logout` | | |
+| GET | `/api/auth/me` | user | 401 if not signed in |
+| PATCH | `/api/auth/password` | user | `{old_password, new_password}` |
+| GET | `/api/categories` | | `[{id, name, question_count}]` |
+| POST / PATCH `{id}` / DELETE `{id}` | `/api/categories` | admin | delete also deletes the category's questions |
+| GET | `/api/quiz?amount=5&category_id=` | | random sample, `amount` 1–50 |
+| GET / POST | `/api/questions` | admin | |
+| PATCH / DELETE | `/api/questions/{id}` | admin | |
+| POST | `/api/questions/import` | admin | `{rows: [...]}`, ≤100 rows, all-or-nothing, creates missing categories |
+| POST | `/api/support` | | `{name, email, message}` |
+
+**Security model.**
+- Sessions live on the server. The cookie holds a random token, and the database stores only its SHA-256 hash. The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
+- Every non-GET `/api/*` request must send `X-Requested-With: fetch`. Combined with SameSite this blocks CSRF, because a cross-site page cannot set a custom header without a CORS preflight, and the API never allows one.
+- There is no public signup. Admins are created with the CLI.
+- Nginx rate-limits `/api/auth/login`.
+
+## Schema changes
+
+Edit `trivia_api/models.py`, then run:
+
+```bash
+TRIVIA_DATABASE_URL=sqlite:///./data/trivia.db .venv/bin/alembic revision --autogenerate -m "describe change"
+```
+
+Review the generated file in `trivia_api/migrations/versions/`. `alembic check` confirms the models and migrations agree.

@@ -1,0 +1,10 @@
+# /etc/systemd/system/web-dev-trivia-backup.service
+[Unit]
+Description=Back up the Web Dev Trivia SQLite database
+
+[Service]
+Type=oneshot
+User=trivia
+Group=trivia
+StateDirectory=web-dev-trivia
+ExecStart=/srv/web-dev-trivia/deploy/bin/backup-db /var/lib/web-dev-trivia/trivia.db /var/lib/web-dev-trivia/backups 14

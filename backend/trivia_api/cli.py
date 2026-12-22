@@ -16,8 +16,9 @@ from .models import Category, User
 from .schemas import IMPORT_MAX_ROWS, ImportIn, ImportRow
 from .security import MIN_PASSWORD_LENGTH, hash_password
 
-BACKEND_DIR = Path(__file__).resolve().parent.parent
-SEED_CSV = Path(__file__).resolve().parent / "seed_questions.csv"
+PACKAGE_DIR = Path(__file__).resolve().parent
+SEED_CSV = PACKAGE_DIR / "seed_questions.csv"
+MIGRATIONS_DIR = PACKAGE_DIR / "migrations"
 
 
 def _read_password(args: argparse.Namespace) -> str:
@@ -32,13 +33,22 @@ def _read_password(args: argparse.Namespace) -> str:
     return pw
 
 
-def cmd_migrate(_args: argparse.Namespace) -> None:
-    from alembic import command
+def alembic_config(database_url: str | None = None):
+    """Alembic config that works from an installed package (no alembic.ini needed)."""
     from alembic.config import Config
 
-    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
-    command.upgrade(cfg, "head")
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRATIONS_DIR))
+    cfg.attributes["configure_logger"] = False
+    if database_url:
+        cfg.attributes["database_url"] = database_url
+    return cfg
+
+
+def cmd_migrate(_args: argparse.Namespace) -> None:
+    from alembic import command
+
+    command.upgrade(alembic_config(), "head")
     print("Database is up to date")
 
 

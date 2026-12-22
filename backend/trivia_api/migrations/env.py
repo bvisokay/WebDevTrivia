@@ -9,7 +9,7 @@ from trivia_api.db import make_engine
 from trivia_api.models import Base
 
 config = context.config
-if config.config_file_name is not None and config.attributes.get("configure_logger", True):
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):  # alembic CLI only
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata

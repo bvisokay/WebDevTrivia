@@ -4,20 +4,17 @@ import io
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
 from trivia_api import cli
-from trivia_api.cli import BACKEND_DIR
+from trivia_api.cli import alembic_config
 from trivia_api.models import Base, Category, Question, User
 from trivia_api.security import verify_password
 
 
 def test_migrations_match_models(tmp_path):
     url = f"sqlite:///{tmp_path / 'migrated.db'}"
-    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    cfg.attributes["database_url"] = url
-    cfg.attributes["configure_logger"] = False
+    cfg = alembic_config(url)
     command.upgrade(cfg, "head")
     insp = inspect(create_engine(url))
     tables = set(insp.get_table_names()) - {"alembic_version"}

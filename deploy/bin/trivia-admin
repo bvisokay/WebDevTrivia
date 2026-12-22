@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run the admin CLI as the service user with the production environment.
+#   sudo /srv/web-dev-trivia/deploy/bin/trivia-admin create-admin you@example.com
+set -euo pipefail
+exec sudo -u trivia bash -c 'set -a; . /etc/web-dev-trivia/env; set +a; cd /srv/web-dev-trivia/backend && exec .venv/bin/trivia-admin "$@"' trivia-admin "$@"

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Usage: backup-db <db-path> <backup-dir> [keep=14]
+# Uses SQLite's online backup API (safe while the app is running, WAL included).
+set -euo pipefail
+db=$1 dir=$2 keep=${3:-14}
+mkdir -p "$dir"
+out="$dir/trivia-$(date +%Y%m%d-%H%M%S)-$$.db"
+python3 - "$db" "$out" <<'PY'
+import sqlite3, sys
+src, dst = sqlite3.connect(sys.argv[1]), sqlite3.connect(sys.argv[2])
+with dst:
+    src.backup(dst)
+dst.close(); src.close()
+PY
+gzip "$out"
+# keep the newest $keep backups
+ls -1t "$dir"/trivia-*.db.gz | tail -n +"$((keep + 1))" | xargs -r rm --
+echo "Backed up to $out.gz"

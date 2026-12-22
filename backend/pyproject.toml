@@ -26,7 +26,7 @@ trivia-admin = "trivia_api.cli:main"
 include = ["trivia_api*"]
 
 [tool.setuptools.package-data]
-trivia_api = ["seed_questions.csv"]
+trivia_api = ["seed_questions.csv", "migrations/script.py.mako"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
