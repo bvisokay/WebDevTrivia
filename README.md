@@ -74,28 +74,28 @@ See [backend/README.md](backend/README.md) for the API and admin CLI, and [deplo
 
 **Random set of questions**
 
-[https://web-dev-trivia.vercel.app/api/questions](https://web-dev-trivia.vercel.app/api/questions)
+[https://webdevtrivia.com/api/questions](https://webdevtrivia.com/api/questions)
 
 ---
 
 **Specific amount of questions**
 
-[https://web-dev-trivia.vercel.app/api/questions?amount=6](https://web-dev-trivia.vercel.app/api/questions?amount=6)
+[https://webdevtrivia.com/api/questions?amount=6](https://webdevtrivia.com/api/questions?amount=6)
 
 ---
 
 **See available categories**
 
-[https://web-dev-trivia.vercel.app/api/categories](https://web-dev-trivia.vercel.app/api/categories)
+[https://webdevtrivia.com/api/categories](https://webdevtrivia.com/api/categories)
 
 ---
 
 **Questions from specific category**
 
-[https://web-dev-trivia.vercel.app/api/questions?category=git](https://web-dev-trivia.vercel.app/api/questions?category=git&amount=6)
+[https://webdevtrivia.com/api/questions?category=git](https://webdevtrivia.com/api/questions?category=git&amount=6)
 
 ---
 
 **Specific amount of questions from specific category**
 
-[https://web-dev-trivia.vercel.app/api/questions?category=git](https://web-dev-trivia.vercel.app/api/questions?category=git&amount=6)
+[https://webdevtrivia.com/api/questions?category=git](https://webdevtrivia.com/api/questions?category=git&amount=6)
