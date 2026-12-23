@@ -2,6 +2,7 @@
 0_ReadMe.txt
 0_ReadMe.md
 .vscode
+node_modules/
 
 # OS / editors
 .DS_Store
