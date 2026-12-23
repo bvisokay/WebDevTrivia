@@ -53,7 +53,7 @@ SELinux is out of scope here. If it is enforcing, Nginx needs `httpd_can_network
 
 Point every hostname in `NAMES` to the server's IPv4 address with an `A` record:
 
-- **Subdomain:** in `domain1.com`'s DNS, add a record for `trivia`.
+- **Subdomain:** in `domain1.com`'s DNS, add a CNAME record for `trivia`.
 - **Full domain:** in `domain2.com`'s DNS, add a record for `@` (the domain itself) and, if you use it, one for `www`.
 
 Add matching `AAAA` records only if the server is reachable over IPv6. Before step 4, check that each name returns the server's IP:
@@ -69,21 +69,31 @@ Run as your normal login user, not root.
 ```bash
 sudo dnf install -y nginx python3 python3-pip git rsync     # certbot is assumed to be installed already
 sudo useradd --system --home-dir /var/lib/web-dev-trivia --shell /sbin/nologin trivia
+```
 
-sudo install -d -o "$USER" -g "$(id -gn)" /opt/web-dev-trivia
+_note: The command above creates a system user account named trivia, typically used to run an application or service securely on Linux._
+
+
+```bash
+sudo install -d -o trivia -g "$(id -gn)" /opt/web-dev-trivia
 git clone -b v2.0 https://github.com/bvisokay/WebDevTrivia.git /opt/web-dev-trivia   # use main once v2.0 is merged
+git clone  https://github.com/bvisokay/WebDevTrivia.git /opt/web-dev-trivia   # use main once v2.0 is merged
 cd /opt/web-dev-trivia
 
 python3 -m venv backend/.venv
 backend/.venv/bin/pip install ./backend
 
 sudo install -d -m 0750 -g trivia /etc/web-dev-trivia
-sudo install -m 0640 -g trivia deploy/env.example /etc/web-dev-trivia/env
+sudo install -m 0640 -g trivia deploy/env.example /etc/web-dev-trivia/.env
 
 sudo cp deploy/systemd/web-dev-trivia*.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now web-dev-trivia.service web-dev-trivia-backup.timer
 curl -s http://127.0.0.1:8010/api/health
+
+# ensure proper permissions
+sudo chown -R "$USER:$(id -gn)" /opt/web-dev-trivia
+sudo chmod -R a+rX /opt/web-dev-trivia
 
 # first admin + starter questions
 sudo deploy/bin/trivia-admin create-admin you@example.com
