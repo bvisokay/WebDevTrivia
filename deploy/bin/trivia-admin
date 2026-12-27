@@ -3,4 +3,4 @@
 #   sudo /opt/web-dev-trivia/deploy/bin/trivia-admin create-admin you@example.com
 set -euo pipefail
 app=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
-exec sudo -u trivia bash -c 'set -a; . /etc/web-dev-trivia/env; set +a; cd "$1/backend"; shift; exec .venv/bin/trivia-admin "$@"' trivia-admin "$app" "$@"
+exec sudo -u trivia bash -c 'set -a; . /etc/web-dev-trivia/.env; set +a; cd "$1/backend"; shift; exec .venv/bin/trivia-admin "$@"' trivia-admin "$app" "$@"

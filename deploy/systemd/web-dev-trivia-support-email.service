@@ -1,0 +1,29 @@
+# /etc/systemd/system/web-dev-trivia-support-email.service
+[Unit]
+Description=Email new Web Dev Trivia support messages
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=trivia
+Group=trivia
+WorkingDirectory=/opt/web-dev-trivia/backend
+EnvironmentFile=/etc/web-dev-trivia/.env
+# Mail login. Read by systemd as root, so the file itself can stay unreadable to the trivia user.
+EnvironmentFile=/etc/web-dev-trivia/smtp.env
+StateDirectory=web-dev-trivia
+StateDirectoryMode=0750
+ExecStart=/opt/web-dev-trivia/backend/.venv/bin/trivia-admin email-support
+TimeoutStartSec=2min
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true

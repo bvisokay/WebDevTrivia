@@ -74,7 +74,9 @@ export const api = {
   importQuestions: (rows: CsvRow[]) => request<ImportResult>("POST", "/api/questions/import", { rows }),
 
   // support
-  support: (name: string, email: string, message: string) => request<void>("POST", "/api/support", { name, email, message })
+  /** `fax` is the hidden honeypot field: always empty for real visitors. */
+  support: (name: string, email: string, message: string, fax: string) =>
+    request<void>("POST", "/api/support", { name, email, message, fax })
 }
 
 export function errorMessages(err: unknown, fallback = "Something went wrong"): string[] {

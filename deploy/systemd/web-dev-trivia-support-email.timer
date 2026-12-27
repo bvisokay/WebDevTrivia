@@ -1,0 +1,11 @@
+# /etc/systemd/system/web-dev-trivia-support-email.timer
+[Unit]
+Description=Daily email of new Web Dev Trivia support messages
+
+[Timer]
+# 2pm Eastern all year, whatever the server's own time zone is
+OnCalendar=*-*-* 14:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target

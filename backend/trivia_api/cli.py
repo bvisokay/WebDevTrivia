@@ -136,6 +136,16 @@ def cmd_import_csv(args: argparse.Namespace) -> None:
     _import(*args.paths)
 
 
+def cmd_email_support(args: argparse.Namespace) -> None:
+    from .support_email import SmtpConfigError, send_pending
+
+    try:
+        with dbmod.SessionLocal() as db:
+            print(send_pending(db, dry_run=args.dry_run))
+    except SmtpConfigError as e:
+        sys.exit(str(e))
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="trivia-admin", description="Web Dev Trivia admin tasks")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -164,6 +174,10 @@ def main(argv: list[str] | None = None) -> None:
     sp = sub.add_parser("import-csv", help="Add questions from CSV files in the export format")
     sp.add_argument("paths", nargs="+", metavar="FILE.csv")
     sp.set_defaults(fn=cmd_import_csv)
+
+    sp = sub.add_parser("email-support", help="Email new support messages and mark them as sent")
+    sp.add_argument("--dry-run", action="store_true", help="Print new messages without sending or marking them")
+    sp.set_defaults(fn=cmd_email_support)
 
     args = p.parse_args(argv)
     args.fn(args)

@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useNavigate } from "react-router"
 import { useImmerReducer } from "use-immer"
 import { api, errorMessages } from "../api/client"
@@ -42,6 +42,8 @@ interface InitialStateType {
 }
 
 const MESSAGE_MAX = 1000
+// Only a quick check; the API does the full validation.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const initialState: InitialStateType = {
   name: { value: "", hasErrors: false, message: "" },
@@ -64,7 +66,7 @@ function supportReducer(draft: InitialStateType, action: SupportFormActionTypes)
       return
     case "nameAfterDelay":
       draft.name.hasErrors = false
-      if (draft.name.value.length < 2) {
+      if (draft.name.value.trim().length < 2) {
         draft.name.hasErrors = true
         draft.name.message = "Enter a longer name"
       }
@@ -79,7 +81,7 @@ function supportReducer(draft: InitialStateType, action: SupportFormActionTypes)
       return
     case "emailAfterDelay":
       draft.email.hasErrors = false
-      if (!/^\S+@\S+$/.test(draft.email.value)) {
+      if (!EMAIL_PATTERN.test(draft.email.value.trim())) {
         draft.email.hasErrors = true
         draft.email.message = "You must provide a valid email address"
       }
@@ -94,15 +96,18 @@ function supportReducer(draft: InitialStateType, action: SupportFormActionTypes)
       }
       return
     case "submitRequest":
-      if (draft.name.value === "") {
+      if (draft.name.value.trim().length < 2) {
         draft.name.hasErrors = true
-        draft.name.message = "Enter a name"
+        draft.name.message = draft.name.value.trim() ? "Enter a longer name" : "Enter a name"
       }
-      if (draft.email.value === "") {
+      if (!draft.email.value.trim()) {
         draft.email.hasErrors = true
         draft.email.message = "Enter an email"
+      } else if (!EMAIL_PATTERN.test(draft.email.value.trim())) {
+        draft.email.hasErrors = true
+        draft.email.message = "You must provide a valid email address"
       }
-      if (draft.message.value === "") {
+      if (!draft.message.value.trim()) {
         draft.message.hasErrors = true
         draft.message.message = "Enter a message"
       }
@@ -128,6 +133,7 @@ const SupportForm = () => {
   const flash = useFlash()
   const navigate = useNavigate()
 
+  const faxRef = useRef<HTMLInputElement>(null)
   const [state, dispatch] = useImmerReducer(supportReducer, initialState)
 
   // username validation after delay
@@ -153,7 +159,7 @@ const SupportForm = () => {
     let cancelled = false
     dispatch({ type: "saveRequestStarted" })
     api
-      .support(state.name.value, state.email.value, state.message.value)
+      .support(state.name.value, state.email.value.trim(), state.message.value, faxRef.current?.value ?? "")
       .then(() => {
         if (cancelled) return
         flash("Your message has been sent")
@@ -215,11 +221,16 @@ const SupportForm = () => {
             />
           )}
         </Field>
+        {/* Honeypot: hidden from people and screen readers. Bots that fill in every field give themselves away. */}
+        <div hidden>
+          <label htmlFor="fax">Leave this empty</label>
+          <input ref={faxRef} id="fax" name="fax" type="text" tabIndex={-1} autoComplete="off" />
+        </div>
         <Button type="submit" disabled={state.isSaving}>
           {state.isSaving ? "Sending..." : "Submit"}
         </Button>
       </form>
-  </Card>
+    </Card>
   )
 }
 

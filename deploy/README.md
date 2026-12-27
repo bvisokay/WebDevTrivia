@@ -33,7 +33,8 @@ The app must be at the root of its hostname. A path such as `domain1.com/trivia`
 | `/opt/web-dev-trivia/backend/.venv` | API virtualenv |
 | `/var/www/$SITE/html` | built UI, served by Nginx |
 | `/etc/nginx/conf.d/$SITE.conf` | Nginx site |
-| `/etc/web-dev-trivia/env` | API environment (`env.example`) |
+| `/etc/web-dev-trivia/.env` | API environment (`env.example`) |
+| `/etc/web-dev-trivia/smtp.env` | optional mail login for support messages (`smtp.env.example`) |
 | `/var/lib/web-dev-trivia/trivia.db` | SQLite database (systemd `StateDirectory`) |
 | `/var/lib/web-dev-trivia/backups/` | nightly gzip'd backups (14 kept) |
 
@@ -135,6 +136,30 @@ Certbot edits the installed file the same way it did for your other sites: it ad
 
 Sign in only after HTTPS works: the session cookie is marked `Secure`, so login does not work over plain HTTP.
 
+## Support messages by email (optional)
+
+A timer emails new support messages once a day at 2pm New York time. It logs in to an existing mail account over TLS, so the VPS does not run a mail server, opens no ports, and needs no SPF or DKIM records of its own.
+
+Use a password made only for this, such as a Gmail app password (needs 2-Step Verification) or an SMTP key from a mail service. Then, on the server:
+
+```bash
+cd /opt/web-dev-trivia
+sudo install -m 0600 deploy/smtp.env.example /etc/web-dev-trivia/smtp.env
+sudoedit /etc/web-dev-trivia/smtp.env
+sudo cp deploy/systemd/web-dev-trivia-support-email.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+
+# send a test: submit the support form once, then
+sudo systemctl start web-dev-trivia-support-email
+journalctl -u web-dev-trivia-support-email -n 20
+
+sudo systemctl enable --now web-dev-trivia-support-email.timer
+```
+
+The file is readable only by root, and systemd passes it only to this job, not to the API. If the test times out, the VPS provider may be blocking outgoing port 465; try `TRIVIA_SMTP_PORT=587`. Messages stay pending until the mail server accepts them, so a failed day is included in the next email.
+
+To read new messages without email: `sudo deploy/bin/trivia-admin email-support --dry-run`
+
 ## Updating
 
 API, on the server:
@@ -148,6 +173,17 @@ sudo systemctl restart web-dev-trivia      # ExecStartPre runs `trivia-admin mig
 UI, on your own machine: `deploy/bin/deploy-frontend user@server "$SITE"`
 
 When a release changes both, update the API first.
+
+systemd: the installed units are copies, so `git pull` does not change them. After a release that changes `deploy/systemd/`, copy them again before restarting:
+
+```bash
+sudo cp deploy/systemd/web-dev-trivia*.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+```
+
+The API settings file is `/etc/web-dev-trivia/.env`. If your server still has it as `env`, rename it first: `sudo mv -n /etc/web-dev-trivia/env /etc/web-dev-trivia/.env`
+
+Nginx: Certbot has edited the installed file, so copy changes to `deploy/nginx/web-dev-trivia.conf` across by hand. If yours has no `trivia_support`, add the `limit_req_zone ... zone=trivia_support` line at the top and the `location = /api/support` block next to the login one, then run `sudo nginx -t && sudo systemctl reload nginx`.
 
 Question packs, on the server after `git pull` (safe to repeat; existing questions are skipped):
 

@@ -103,6 +103,7 @@ class SupportMessage(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     email: Mapped[str] = mapped_column(String(100), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    # pending (not emailed yet), sent, or spam (honeypot filled in; kept but never emailed)
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
     from_logged_in_user: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, nullable=False)

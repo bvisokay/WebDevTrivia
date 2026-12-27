@@ -12,6 +12,16 @@ Environment variables (see `trivia_api/config.py`):
 | `TRIVIA_COOKIE_SECURE` | `true` | Set `false` for local http only |
 | `TRIVIA_SESSION_DAYS` | `14` | Session lifetime |
 
+Only `trivia-admin email-support` uses these:
+
+| Variable | Default | |
+|---|---|---|
+| `TRIVIA_SMTP_HOST` | | Mail provider's SMTP server |
+| `TRIVIA_SMTP_PORT` | `465` | 465 uses TLS from the start; any other port must offer STARTTLS |
+| `TRIVIA_SMTP_USER`, `TRIVIA_SMTP_PASSWORD` | | SMTP login |
+| `TRIVIA_SUPPORT_TO` | | Where support messages are sent |
+| `TRIVIA_SUPPORT_FROM` | the SMTP user | Sender address, if the provider needs a different one |
+
 ## Admin CLI
 
 ```bash
@@ -21,6 +31,7 @@ trivia-admin set-password EMAIL           # also signs out that user's sessions
 trivia-admin list-users | delete-user EMAIL
 trivia-admin seed [--force]               # starter questions from trivia_api/seed_questions.csv
 trivia-admin import-csv FILE.csv...       # same format as the UI's Export; all rows validated first
+trivia-admin email-support [--dry-run]    # email new support messages; --dry-run only prints them
 ```
 
 `--password-stdin` reads the password from stdin, for scripts.
@@ -60,13 +71,22 @@ Interactive docs: `/api/docs`.
 | GET / POST | `/api/questions` | admin | |
 | PATCH / DELETE | `/api/questions/{id}` | admin | |
 | POST | `/api/questions/import` | admin | `{rows: [...]}`, ≤100 rows, all-or-nothing, creates missing categories, skips existing questions |
-| POST | `/api/support` | | `{name, email, message}` |
+| POST | `/api/support` | | `{name, email, message}`; 429 after 100 messages in 24 hours |
 
 **Security model.**
 - Sessions live on the server. The cookie holds a random token, and the database stores only its SHA-256 hash. The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - Every non-GET `/api/*` request must send `X-Requested-With: fetch`. Combined with SameSite this blocks CSRF, because a cross-site page cannot set a custom header without a CORS preflight, and the API never allows one.
 - There is no public signup. Admins are created with the CLI.
-- Nginx rate-limits `/api/auth/login`.
+- Nginx rate-limits `/api/auth/login` and `/api/support`.
+- Support messages are untrusted text. Control and text-direction characters are removed, names are kept to one line, and the email is sent as plain text. HTML is stored exactly as typed, so any page that shows these messages must escape it (React does by default).
+
+## Support messages
+
+Each row in `support_messages` has a `status`: `pending` (not emailed yet), `sent`, or `spam`. Spam means the form's hidden `fax` field was filled in, which people cannot see. Spam is kept but never emailed. To check it for mistakes:
+
+```bash
+python3 -c "import sqlite3, sys; [print(r) for r in sqlite3.connect(sys.argv[1]).execute(\"SELECT * FROM support_messages WHERE status = 'spam'\")]" data/trivia.db
+```
 
 ## Schema changes
 

@@ -202,3 +202,50 @@ describe("dialogs", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 })
+
+describe("support form", () => {
+  async function openForm(response: { status: number; body: unknown }) {
+    const fetchMock = mockApi(url => (url === "/api/support" ? response : { status: 401, body: {} }))
+    renderApp("/support")
+    await screen.findByLabelText("Your Message")
+    return { user: userEvent.setup(), posts: () => fetchMock.mock.calls.filter(([url]) => url === "/api/support") }
+  }
+
+  it("sends the message with an empty honeypot and confirms", async () => {
+    const { user, posts } = await openForm({ status: 201, body: { status: "received" } })
+    await user.type(screen.getByLabelText("Name"), "Ada")
+    await user.type(screen.getByLabelText("Email"), "ada@example.com ")
+    await user.type(screen.getByLabelText("Your Message"), "Question 3 is wrong")
+    await user.click(screen.getByRole("button", { name: "Submit" }))
+    expect(await screen.findByText("Your message has been sent")).toBeInTheDocument()
+    expect(JSON.parse(posts()[0][1]!.body as string)).toEqual({
+      name: "Ada",
+      email: "ada@example.com",
+      message: "Question 3 is wrong",
+      fax: ""
+    })
+  })
+
+  it("does not send invalid values, and hides the honeypot", async () => {
+    const { user, posts } = await openForm({ status: 201, body: {} })
+    expect(screen.queryByRole("textbox", { name: "Leave this empty" })).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText("Name"), "A")
+    await user.type(screen.getByLabelText("Email"), "ada@example")
+    await user.type(screen.getByLabelText("Your Message"), "  ")
+    await user.click(screen.getByRole("button", { name: "Submit" }))
+    expect(screen.getByText("Enter a longer name")).toBeInTheDocument()
+    expect(screen.getByText("You must provide a valid email address")).toBeInTheDocument()
+    expect(screen.getByText("Enter a message")).toBeInTheDocument()
+    expect(posts()).toHaveLength(0)
+  })
+
+  it("keeps what was typed when the server refuses it", async () => {
+    const { user } = await openForm({ status: 429, body: { detail: "Too many messages" } })
+    await user.type(screen.getByLabelText("Name"), "Ada")
+    await user.type(screen.getByLabelText("Email"), "ada@example.com")
+    await user.type(screen.getByLabelText("Your Message"), "Hello")
+    await user.click(screen.getByRole("button", { name: "Submit" }))
+    expect(await screen.findByText("Too many messages")).toBeInTheDocument()
+    expect(screen.getByLabelText("Your Message")).toHaveValue("Hello")
+  })
+})

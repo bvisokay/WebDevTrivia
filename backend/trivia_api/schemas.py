@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from .security import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 
@@ -148,7 +158,40 @@ class ImportOut(BaseModel):
 # ---------- support ----------
 
 
+# Characters that reorder the text around them, so what is displayed differs from what was sent.
+_BIDI_CONTROLS = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+
+
+def clean_text(raw: object) -> object:
+    """Trim, and drop invisible control characters, keeping tabs and line breaks (as \\n).
+
+    HTML is left alone on purpose: people report questions about HTML, and whatever displays the text must
+    escape it anyway. Non-strings pass through for pydantic to reject.
+    """
+    if not isinstance(raw, str):
+        return raw
+    text = re.sub(r"\r\n?|[\u2028\u2029]", "\n", raw)
+    text = re.sub(r"[\ud800-\udfff]", "\ufffd", text)  # unpaired surrogates cannot be encoded as UTF-8
+    text = "".join(c for c in text if c in "\n\t" or (unicodedata.category(c) != "Cc" and c not in _BIDI_CONTROLS))
+    return text.strip()
+
+
+def clean_line(raw: object) -> object:
+    """Like clean_text, but on a single line (a name must not be able to start a new email header)."""
+    text = clean_text(raw)
+    return " ".join(text.split()) if isinstance(text, str) else text
+
+
+def clean_email(raw: object) -> object:
+    """Make an address with any such character invalid. Dropping it would leave a different address."""
+    if isinstance(raw, str) and clean_text(raw) != raw.strip():
+        return ""
+    return raw
+
+
 class SupportIn(BaseModel):
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=50)]
-    email: Annotated[EmailStr, Field(max_length=100)]
-    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    name: Annotated[str, BeforeValidator(clean_line), StringConstraints(min_length=2, max_length=50)]
+    email: Annotated[EmailStr, BeforeValidator(clean_email), Field(max_length=100)]
+    message: Annotated[str, BeforeValidator(clean_text), StringConstraints(min_length=1, max_length=1000)]
+    # Honeypot: hidden in the form, so only bots fill it in.
+    fax: Annotated[str, BeforeValidator(clean_line)] = ""
