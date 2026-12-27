@@ -18,7 +18,7 @@ const StartBtns = ({ startGameHandler, setSettingsOpen }: StartBtnsProps) => {
 
   return (
     <section className="m-auto max-w-2xl text-center">
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">How well do you know the web?</h1>
+      <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Ready to test your knowledge?</h1>
       <p className="mx-auto mt-5 max-w-lg text-lg text-pretty text-muted-foreground">
         Multiple-choice questions on web development and software engineering. Start a mixed round, or choose a category and length in settings.
       </p>
