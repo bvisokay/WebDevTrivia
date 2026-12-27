@@ -80,9 +80,44 @@ describe("playing a game", () => {
     await user.click(screen.getByRole("button", { name: "ink" }))
     await waitFor(() => expect(screen.getByText("(1 out of 2)")).toBeInTheDocument())
     expect(screen.getByText("50%")).toBeInTheDocument()
+    expect(screen.queryByTestId("confetti")).not.toBeInTheDocument()
+
+    expect(screen.getByText(/^Last question:/)).toHaveTextContent("Last question: Incorrect. The answer is: color")
+    // the last question stays up with its verdict, and the earlier one is listed
+    expect(screen.getByText("Text color property?")).toBeInTheDocument()
+    expect(screen.getByText("Incorrect. The answer is: color")).toBeInTheDocument()
+    const review = within(screen.getByRole("region", { name: "Earlier questions" }))
+    expect(review.getAllByRole("listitem")).toHaveLength(1)
+    expect(review.getByText("1. Largest heading?")).toBeInTheDocument()
+    expect(review.getByRole("listitem")).toHaveTextContent("Your answer: <h1> (correct)")
 
     await user.click(screen.getByRole("button", { name: "Home" }))
     expect(screen.getByRole("button", { name: "Start Quiz" })).toBeInTheDocument()
+  })
+
+  it("celebrates a passing score and shows the right answer to a missed question", async () => {
+    const quiz = [1, 2, 3, 4].map(id => ({ ...QUIZ[1], id, question: `Question ${id}?` }))
+    mockApi(url => {
+      if (url === "/api/auth/me") return { status: 401, body: {} }
+      if (url.startsWith("/api/quiz")) return { body: quiz }
+    })
+    renderApp("/")
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Start Quiz" }))
+    for (const pick of ["ink", "color", "color"]) {
+      await user.click(await screen.findByRole("button", { name: pick }))
+      expect(screen.queryByTestId("confetti")).not.toBeInTheDocument()
+      expect(screen.queryByText("Earlier questions")).not.toBeInTheDocument()
+      await user.click(screen.getByRole("button", { name: "Next Question" }))
+    }
+    await user.click(screen.getByRole("button", { name: "color" }))
+
+    expect(screen.getByText("75%")).toBeInTheDocument()
+    expect(screen.getByTestId("confetti")).toBeInTheDocument()
+    const items = within(screen.getByRole("region", { name: "Earlier questions" })).getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent("Your answer: ink (incorrect)")
+    expect(items[0]).toHaveTextContent("Correct answer: color")
   })
 
   it("flashes a message when a category has no questions", async () => {

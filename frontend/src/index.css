@@ -96,3 +96,24 @@ html:has(body[data-theme="dark"]) {
     }
   }
 }
+
+/* Confetti.tsx sets the position, colour, timing and the two variables per piece. */
+.confetti-piece {
+  position: absolute;
+  top: -1.25rem;
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 1px;
+  animation: confetti-fall linear both;
+}
+
+@keyframes confetti-fall {
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--confetti-drift), 105vh) rotate3d(1, 1, 1, var(--confetti-spin));
+  }
+}

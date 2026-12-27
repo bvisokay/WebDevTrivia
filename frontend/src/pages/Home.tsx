@@ -3,6 +3,7 @@ import { api } from "../api/client"
 import { shuffleArray } from "../lib/util"
 import { defaultTotalQuestions, useAppDispatch, useAppState } from "../store/GlobalContext"
 
+import AnswerReview from "../components/AnswerReview"
 import StartBtns from "../components/StartBtns"
 import ResultsCard from "../components/ResultsCard"
 import LoadingError from "../components/LoadingError"
@@ -113,7 +114,7 @@ const Home = () => {
       {playing && (
         <div className="mx-auto w-full max-w-2xl space-y-6">
           {finished && (
-            <ResultsCard score={score}>
+            <ResultsCard score={score} lastAnswer={userAnswers[number]}>
               <Button autoFocus onClick={resetBtnHandler}>
                 Home
               </Button>
@@ -129,6 +130,8 @@ const Home = () => {
             userAnswer={userAnswers[number]}
             callback={checkAnswer}
           />
+
+          {finished && userAnswers.length > 1 && <AnswerReview answers={userAnswers.slice(0, -1)} />}
 
           {!finished && (
             <div className="flex min-h-12 items-center justify-between">
