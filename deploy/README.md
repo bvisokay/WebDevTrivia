@@ -145,6 +145,13 @@ UI, on your own machine: `deploy/bin/deploy-frontend user@server "$SITE"`
 
 When a release changes both, update the API first.
 
+Question packs, on the server after `git pull` (safe to repeat; existing questions are skipped):
+
+```bash
+cd /opt/web-dev-trivia/backend
+sudo ../deploy/bin/trivia-admin import-csv question_packs/*.csv
+```
+
 ## Operations
 
 - Logs: `journalctl -u web-dev-trivia -f`

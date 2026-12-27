@@ -45,6 +45,7 @@ export type CsvRow = {
 
 export type ImportResult = {
   imported: number
+  skipped: number
   categories_created: string[]
 }
 

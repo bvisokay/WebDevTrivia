@@ -121,9 +121,18 @@ def test_import_creates_missing_categories(admin_client, sample):
     rows = [_row(), _row(category="New Thing", question="q1"), _row(category="new thing", question="q2")]
     r = admin_client.post("/api/questions/import", json={"rows": rows})
     assert r.status_code == 200, r.text
-    assert r.json() == {"imported": 3, "categories_created": ["new-thing"]}
+    assert r.json() == {"imported": 3, "skipped": 0, "categories_created": ["new-thing"]}
     counts = {c["name"]: c["question_count"] for c in admin_client.get("/api/categories").json()}
     assert counts == {"css": 2, "html": 3, "new-thing": 2}
+
+
+def test_import_skips_existing_and_repeated_questions(admin_client, sample):
+    rows = [_row(), _row(), _row(category="html")]
+    r = admin_client.post("/api/questions/import", json={"rows": rows})
+    assert r.json() == {"imported": 2, "skipped": 1, "categories_created": []}
+    r = admin_client.post("/api/questions/import", json={"rows": [*rows, _row(question="Another?")]})
+    assert r.json() == {"imported": 1, "skipped": 3, "categories_created": []}
+    assert len(admin_client.get("/api/questions").json()) == 7
 
 
 def test_import_is_all_or_nothing(admin_client, sample):

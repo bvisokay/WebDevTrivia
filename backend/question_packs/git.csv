@@ -1,0 +1,23 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+git,Which command creates a new branch and switches to it?,git switch -c feature,git branch -d feature,git merge feature,git checkout feature --new
+git,What does 'git pull' do by default?,Fetches from the remote and integrates the changes into the current branch,Uploads local commits to the remote,Downloads changes without changing the current branch,Deletes local commits that are not on the remote
+git,What does 'git fetch' do?,Downloads remote changes without merging them,Downloads remote changes and merges them,Uploads your commits,Restores deleted files
+git,Which command moves uncommitted changes aside so you can restore them later?,git stash,git reset --hard,git clean,git tag
+git,Which command safely undoes a commit that has already been shared?,git revert,git reset --hard,git commit --amend,git rebase -i
+git,What does 'git reset --soft HEAD^' do?,Removes the last commit but keeps its changes staged,Removes the last commit and discards its changes,Creates a commit that undoes the last one,Removes the last commit from the remote
+git,What does 'git rebase main' do when run on a feature branch?,Replays the feature branch's commits on top of main,Merges the feature branch into main,Deletes the main branch,Combines all commits on main into one
+git,Why should you avoid rebasing commits that others have already pulled?,"It rewrites history, so their copies no longer match",It deletes their local files,It is blocked on every Git server,It turns the repository into a bare one
+git,What is a fast-forward merge?,"Moving the branch pointer ahead, with no merge commit",Merging without checking for conflicts,A merge that skips the commit hooks,Merging several branches at once
+git,Which command copies a single commit from another branch onto the current one?,git cherry-pick,git bisect,git blame,git show
+git,Which command uses binary search to find the commit that introduced a bug?,git bisect,git blame,git log --search,git diff
+git,Which command shows who last changed each line of a file?,git blame,git status,git shortlog,git reflog
+git,What does HEAD normally refer to?,The currently checked-out commit,The first commit in the repository,The latest commit on the remote,The main branch only
+git,A file is already tracked. What happens when you add it to .gitignore?,Git keeps tracking it,Git deletes it from the next commit,Git stops tracking it at once,Git deletes it from disk
+git,Which command stops tracking a file but leaves it on disk?,git rm --cached file,git rm file,git clean file,git restore file
+git,Which command helps recover commits that no branch points to any more?,git reflog,git remote,git gc,git describe
+git,What does 'git commit --amend' do?,Replaces the last commit with a new one,Adds a note to the last commit without changing it,Reverts the last commit,Combines the last two commits
+git,What does 'git add -p' let you do?,Choose which parts of your changes to stage,Stage and push in one step,Stage only files in the parent folder,Stage files that are ignored
+git,What does it mean to be in a 'detached HEAD' state?,HEAD points directly to a commit instead of a branch,The repository has no commits,The remote is not reachable,A merge conflict has not been resolved
+git,Which push option overwrites a remote branch only if nobody else has updated it?,--force-with-lease,--force,--tags,--set-upstream
+git,What are the lines between <<<<<<< and >>>>>>> in a file after a merge?,The conflicting versions of the same section,The lines removed by the merge,A list of the merged commits,Comments added by the remote
+git,Which command lists the changes that are staged for the next commit?,git diff --staged,git diff,git log -p,git show HEAD

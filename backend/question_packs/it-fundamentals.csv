@@ -1,0 +1,37 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+it-fundamentals,Which port does HTTPS use by default?,443,80,22,8443
+it-fundamentals,Which port does SSH use by default?,22,23,21,25
+it-fundamentals,Which port does DNS use by default?,53,67,110,123
+it-fundamentals,Which port does Remote Desktop Protocol (RDP) use by default?,3389,5900,1433,445
+it-fundamentals,What does DHCP do?,Assigns IP addresses to devices automatically,Translates domain names to IP addresses,Encrypts traffic between two networks,Synchronizes clocks across a network
+it-fundamentals,What does DNS do?,Translates domain names to IP addresses,Assigns IP addresses to devices,Forwards frames by MAC address,Blocks unwanted network traffic
+it-fundamentals,Which IP address range is private?,172.16.0.0 to 172.31.255.255,172.32.0.0 to 172.63.255.255,192.0.0.0 to 192.0.255.255,11.0.0.0 to 11.255.255.255
+it-fundamentals,What does an address starting with 169.254 on a Windows PC usually mean?,It could not get an address from a DHCP server,It has a static public address,It is connected through a VPN,It is using an IPv6 address
+it-fundamentals,How many usable host addresses are in a /24 IPv4 subnet?,254,256,255,128
+it-fundamentals,How many usable host addresses are in a /30 IPv4 subnet?,2,4,6,30
+it-fundamentals,Which subnet mask matches a /26 prefix?,255.255.255.192,255.255.255.224,255.255.255.128,255.255.255.240
+it-fundamentals,How long is an IPv6 address?,128 bits,64 bits,48 bits,256 bits
+it-fundamentals,How long is a MAC address?,48 bits,32 bits,64 bits,128 bits
+it-fundamentals,At which OSI layer does a router mainly work?,Layer 3 (Network),Layer 1 (Physical),Layer 2 (Data Link),Layer 4 (Transport)
+it-fundamentals,At which OSI layer do TCP and UDP operate?,Transport,Network,Session,Data Link
+it-fundamentals,Which protocol finds the MAC address that belongs to a known IPv4 address?,ARP,ICMP,NAT,SNMP
+it-fundamentals,What does a basic Layer 2 switch use to decide where to forward a frame?,The destination MAC address,The destination IP address,The destination port number,The domain name
+it-fundamentals,Which statement about TCP and UDP is true?,TCP is connection-oriented and UDP is connectionless,UDP guarantees delivery and TCP does not,Both guarantee that data arrives in order,UDP uses a three-way handshake
+it-fundamentals,What does NAT let a home network do?,Share one public IP address among many private devices,Assign a public domain name to each device,Increase its Wi-Fi range,Detect duplicate MAC addresses
+it-fundamentals,What is the purpose of a VLAN?,Splitting one network into separate logical ones,Joining two networks through the internet,Increasing the maximum length of a cable,Giving each device a public IP address
+it-fundamentals,Which command-line tool shows the path packets take to a destination on Windows?,tracert,ipconfig,netstat,nslookup
+it-fundamentals,Which Windows command releases the current DHCP address?,ipconfig /release,ipconfig /flushdns,netstat /release,ping /release
+it-fundamentals,Which protocol does the ping command use?,ICMP,TCP,UDP,ARP
+it-fundamentals,What is the maximum length of a twisted-pair copper Ethernet run in most standards?,100 meters,50 meters,500 meters,1 kilometer
+it-fundamentals,Which connector is normally used on twisted-pair Ethernet cables?,RJ45,RJ11,LC,BNC
+it-fundamentals,Which Wi-Fi band usually gives the longest range?,2.4 GHz,5 GHz,6 GHz,60 GHz
+it-fundamentals,Which channels do not overlap in the 2.4 GHz Wi-Fi band in the US?,"1, 6 and 11","1, 2 and 3","2, 4 and 8","5, 7 and 9"
+it-fundamentals,Which type of memory loses its contents when power is removed?,RAM,SSD flash,ROM,Hard disk
+it-fundamentals,Which RAID level mirrors data across two drives?,RAID 1,RAID 0,RAID 5,RAID 6
+it-fundamentals,What is the minimum number of drives for RAID 5?,3,2,4,5
+it-fundamentals,Which RAID level gives striping with no redundancy?,RAID 0,RAID 1,RAID 5,RAID 10
+it-fundamentals,A PC's clock resets every time it is unplugged. What is the most likely cause?,A dead CMOS battery,A failing hard drive,Faulty RAM,A loose network cable
+it-fundamentals,Why is thermal paste applied between a CPU and its heat sink?,To fill tiny gaps and improve heat transfer,To insulate the CPU from heat,To conduct electricity to the fan,To hold the CPU in its socket
+it-fundamentals,Which storage interface is typically fastest?,NVMe over PCIe,SATA III,USB 2.0,IDE (PATA)
+it-fundamentals,What should you wear or use to avoid damaging components when working inside a PC?,An anti-static (ESD) wrist strap,Rubber-soled shoes only,Wool gloves,A magnetic wrist strap
+it-fundamentals,What is the first step in the CompTIA troubleshooting method?,Identify the problem,Establish a theory of probable cause,Test the theory,Document the findings

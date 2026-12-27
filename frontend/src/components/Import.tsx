@@ -77,7 +77,8 @@ const Import = () => {
       }
       const result = await api.importQuestions(rows)
       const created = result.categories_created.length ? ` (new categories: ${result.categories_created.join(", ")})` : ""
-      flash(`Imported ${result.imported} questions${created}`)
+      const skipped = result.skipped ? `, skipped ${result.skipped} already present` : ""
+      flash(`Imported ${result.imported} questions${skipped}${created}`)
       void navigate("/manage")
     } catch (err) {
       setErrors(errorMessages(err, "Import was not successful"))
@@ -92,7 +93,7 @@ const Import = () => {
     <ImportContainer>
       <h2>Import Questions</h2>
       <p>Uploading questions via a CSV file (the same format as Export) is supported, up to {LIMITS.importRows} at a time.</p>
-      <p>Categories that don&apos;t exist yet are created. If any row is invalid, nothing is imported.</p>
+      <p>Categories that don&apos;t exist yet are created. Questions already in a category are skipped. If any row is invalid, nothing is imported.</p>
       <ul>
         To ensure a successful import, please have the following column headings:
         {CSV_COLUMNS.map(c => (

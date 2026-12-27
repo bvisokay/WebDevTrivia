@@ -1,0 +1,25 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+software-engineering,What is the time complexity of binary search on a sorted array?,O(log n),O(n),O(n log n),O(1)
+software-engineering,What is the average time complexity of a lookup in a hash table?,O(1),O(log n),O(n),O(n^2)
+software-engineering,"Which data structure follows last in, first out (LIFO)?",Stack,Queue,Heap,Linked list
+software-engineering,Which data structure does breadth-first search normally use?,Queue,Stack,Hash table,Binary search tree
+software-engineering,What is the worst-case time complexity of merge sort?,O(n log n),O(n^2),O(n),O(log n)
+software-engineering,What does the S in SOLID stand for?,Single responsibility principle,Separation of services principle,Simple structure principle,Static typing principle
+software-engineering,What does the dependency inversion principle recommend?,Depending on abstractions rather than concrete implementations,Listing dependencies in reverse order,Having low-level modules call high-level ones,Avoiding all third-party packages
+software-engineering,What does DRY stand for?,Don't Repeat Yourself,Do Review Yearly,Data Requires Validation,"Deploy, Run, Yield"
+software-engineering,What does YAGNI advise?,Not building features until they are needed,Writing documentation before code,Optimizing code as early as possible,Using the newest framework available
+software-engineering,Which pattern lets objects subscribe to and be notified of changes in another object?,Observer,Singleton,Adapter,Builder
+software-engineering,Which pattern converts one interface into another that a client expects?,Adapter,Observer,Factory,Iterator
+software-engineering,Which pattern lets you swap interchangeable algorithms at run time?,Strategy,Singleton,Facade,Prototype
+software-engineering,What does a unit test check?,A small piece of code in isolation,The whole system through its user interface,The speed of the production servers,How well users like a feature
+software-engineering,What is the usual order of steps in test-driven development?,"Write a failing test, make it pass, refactor","Write the code, refactor, write a test","Refactor, write the code, write a test",Write all tests after release
+software-engineering,What does a high test coverage percentage tell you?,How much of the code the tests run,That the code has no bugs,That the code is fast,That every requirement has been met
+software-engineering,What is a race condition?,A bug that depends on the timing of operations,Two developers editing the same file,A loop that never ends,A test that runs too slowly
+software-engineering,What is a deadlock?,Tasks waiting forever on each other's locks,A process that uses all available memory,A server that rejects every connection,A lock that has been released twice
+software-engineering,What is refactoring?,"Restructuring code, keeping its behavior",Adding new features to old code,Rewriting an app in another language,Fixing bugs reported by users
+software-engineering,"In semantic versioning, which part changes for a backward-incompatible release?",Major,Minor,Patch,Build
+software-engineering,What is technical debt?,The future cost of choosing a quick solution now,The money owed for software licenses,The number of open support tickets,The memory a program fails to release
+software-engineering,What does the CAP theorem say a distributed system must choose between during a network partition?,Consistency and availability,Cost and performance,Caching and persistence,Concurrency and accuracy
+software-engineering,What is a main trade-off of microservices compared with a monolith?,Independent deployment in exchange for more operational complexity,Simpler debugging in exchange for slower deployment,Less network traffic in exchange for more code,Easier transactions in exchange for less scaling
+software-engineering,What is a memory leak?,Memory that is no longer needed but is never released,Memory that is read by another process,Data lost when power is removed,A file that grows on disk
+software-engineering,What does it mean for a function to be pure?,It has no side effects and depends only on its inputs,It contains no comments,It never calls another function,It accepts exactly one argument

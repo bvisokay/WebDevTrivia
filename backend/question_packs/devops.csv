@@ -1,0 +1,35 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+devops,Which Dockerfile instruction sets the base image?,FROM,BASE,IMAGE,SOURCE
+devops,Which command builds a Docker image from the Dockerfile in the current directory and tags it?,docker build -t myapp .,docker create -t myapp .,docker run -t myapp .,docker commit -t myapp .
+devops,What is the main difference between a Docker image and a container?,A container is a running (or stopped) instance of an image,An image is a running instance of a container,"Images hold data, containers hold only code",They are two names for the same thing
+devops,"In 'docker run -p 8080:80 nginx', what does 8080 refer to?",The port on the host,The port inside the container,The container's memory limit in MB,The process ID of nginx
+devops,Which Docker feature is the preferred way to persist data after a container is removed?,Volumes,Layers,Tags,Build arguments
+devops,What is the main benefit of a multi-stage Docker build?,"Build tools can be left out of the final image, making it smaller",The container can run on several hosts at once,The image can be built without a Dockerfile,Each stage runs as a separate container in production
+devops,Why copy package.json and install dependencies before copying the rest of the source in a Dockerfile?,To reuse the cached dependency layer when only source code changes,Because Docker requires JSON files to be copied first,To encrypt the dependencies in the image,To keep dependencies out of the final image
+devops,"When both are set in exec form, how do ENTRYPOINT and CMD work together?",CMD supplies default arguments to ENTRYPOINT,ENTRYPOINT supplies default arguments to CMD,Both run in parallel as separate processes,CMD runs at build time and ENTRYPOINT at run time
+devops,Which file keeps paths such as node_modules out of the Docker build context?,.dockerignore,.gitignore,docker-exclude.yml,Dockerfile.lock
+devops,Which command opens an interactive shell in a running container named web?,docker exec -it web sh,docker attach --new web sh,docker start -it web sh,docker build -it web sh
+devops,"On a user-defined Docker Compose network, how does one service normally reach another?",By using the service name as the hostname,By using the image ID as the hostname,By publishing every port to the internet,By sharing the same container ID
+devops,What is the smallest deployable unit in Kubernetes?,Pod,Node,Deployment,Namespace
+devops,Which Kubernetes object manages ReplicaSets and provides rolling updates for stateless apps?,Deployment,ConfigMap,Ingress,PersistentVolume
+devops,What does a Kubernetes Service provide?,A stable network endpoint for a set of Pods,Persistent disk storage for a Pod,A schedule for running batch jobs,A registry for container images
+devops,Which component stores the state of a Kubernetes cluster?,etcd,kubelet,kube-proxy,CoreDNS
+devops,Which Kubernetes agent runs on each node and makes sure its containers are running?,kubelet,kube-scheduler,etcd,kube-controller-manager
+devops,What happens when a Pod's readiness probe fails?,The Pod stops receiving traffic from Services,The container is restarted immediately,The Pod is moved to another namespace,The node is drained
+devops,What happens when a container's liveness probe fails repeatedly?,The kubelet restarts the container,The Deployment is deleted,The Pod only stops receiving Service traffic,The cluster adds another node
+devops,"By default, how are values in a Kubernetes Secret represented in its YAML 'data' field?",Encoded with Base64,Encrypted with AES-256,Hashed with SHA-256,Compressed with gzip
+devops,Which Kubernetes object ensures a copy of a Pod runs on every eligible node?,DaemonSet,StatefulSet,CronJob,ReplicaSet
+devops,Which command shows the events and detailed state of a Pod named api?,kubectl describe pod api,kubectl apply pod api,kubectl expose pod api,kubectl scale pod api
+devops,"Which Kubernetes object is designed for workloads that need stable identities and storage, such as databases?",StatefulSet,DaemonSet,Job,Ingress
+devops,What does the Kubernetes status CrashLoopBackOff mean?,A container keeps crashing and restarts are being delayed,The image could not be pulled from the registry,No node has enough resources for the Pod,The Pod finished its work successfully
+devops,How does Ansible normally connect to Linux hosts?,"Over SSH, with no agent installed",Through an agent listening on port 8140,Over SNMP,Through a Kubernetes API server
+devops,What does it mean for an Ansible task to be idempotent?,Repeat runs make no further changes,It always runs on exactly one host,It can never fail,It runs only when a file is encrypted
+devops,What is an Ansible inventory?,The list of managed hosts and groups,The list of installed Ansible modules,A log of completed playbook runs,A backup of remote files
+devops,What language are Ansible playbooks written in?,YAML,HCL,Ruby,TOML
+devops,When does an Ansible handler run?,When notified by a task that reported a change,Before every task in the play,Only when a task fails,Once per hour on the control node
+devops,Which Ansible tool encrypts sensitive variables and files?,ansible-vault,ansible-galaxy,ansible-doc,ansible-inventory
+devops,"Which option runs an Ansible playbook as a dry run, without making changes?",--check,--limit,--become,--tags
+devops,What is continuous integration (CI)?,"Merging often, with automated builds and tests",Deploying to production once per quarter,Running a single server without downtime,Manually testing all changes before a release
+devops,"In a blue-green deployment, how is a new version released?",Traffic is switched from one full environment to an identical one,Servers are updated one at a time in place,"A small share of users is moved over, then gradually more",The old version is stopped before the new one is installed
+devops,What is a canary release?,Sending a small share of traffic to the new version,Releasing only to the test environment,Rolling back to the previous version,Releasing every feature at the same time
+devops,What does Infrastructure as Code mean?,Managing infrastructure through versioned definition files,Writing application code directly on servers,Compiling server settings into the kernel,Documenting servers in a shared spreadsheet

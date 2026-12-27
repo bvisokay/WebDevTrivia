@@ -1,0 +1,23 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+sql,Which SQL clause filters rows before they are grouped?,WHERE,HAVING,GROUP BY,ORDER BY
+sql,Which SQL clause filters groups after aggregation?,HAVING,WHERE,DISTINCT,LIMIT
+sql,Which join returns only rows that match in both tables?,INNER JOIN,LEFT JOIN,FULL OUTER JOIN,CROSS JOIN
+sql,What does a LEFT JOIN return for left-table rows with no match?,"The row, with NULLs for the right table's columns",Nothing; the row is dropped,An error,"The row, with zeros for the right table's columns"
+sql,How do you test for a missing value in a WHERE clause?,column IS NULL,column = NULL,column == NULL,column EQUALS NULL
+sql,What is the difference between UNION and UNION ALL?,UNION removes duplicate rows; UNION ALL keeps them,UNION ALL removes duplicate rows; UNION keeps them,UNION joins columns; UNION ALL joins rows,UNION works on only two tables
+sql,What does COUNT(column) do with NULL values?,Ignores them,Counts them as one,Counts each one,Raises an error
+sql,What does a primary key guarantee?,"Each row has a unique, non-null identifier",Rows are encrypted on disk,The column contains only integers,Every query on the table is fast
+sql,What does a foreign key enforce?,That a value matches an existing referenced row,That a column is never empty,That values are sorted,That a table has only one index
+sql,What is the main cost of adding an index to a table?,Writes become slower and more storage is used,Reads on that column become slower,The table can no longer be joined,Duplicate rows are deleted
+sql,What does the A in ACID stand for?,Atomicity,Availability,Authorization,Aggregation
+sql,What does atomicity mean for a transaction?,Either all of its changes happen or none do,It runs in under a millisecond,It can change only one row,Its changes are visible before commit
+sql,Which statement undoes the changes in the current transaction?,ROLLBACK,COMMIT,REVERT,UNDO
+sql,What is the N+1 query problem?,"Running one query for a list, then one more query for each item",Running a query one time too many after an error,Selecting one more column than needed,Joining a table to itself
+sql,What is the goal of normalization?,Reducing redundant data and update anomalies,Making every column the same type,Converting text to lowercase,Copying data into more tables for speed
+sql,How is a many-to-many relationship usually modeled?,With a junction table holding two foreign keys,With a comma-separated list in one column,With two primary keys in each table,With a single self-referencing column
+sql,What happens when you run DELETE FROM users without a WHERE clause?,Every row in the table is deleted,The table is dropped,Only the first row is deleted,The statement is always rejected
+sql,Which SQL function returns the first non-null value in its arguments?,COALESCE,CONCAT,CAST,COUNT
+sql,Which keyword removes duplicate rows from a SELECT result?,DISTINCT,DIFFERENT,SINGLE,EXCEPT
+sql,"A composite index exists on (last_name, first_name). Which filter can it generally support best?",last_name = 'Lee',first_name = 'Ann',first_name LIKE '%n',last_name LIKE '%ee'
+sql,Which command shows how many databases plan to run a query?,EXPLAIN,DESCRIBE PLAN,SHOW INDEX,TRACE
+sql,Which window function gives tied rows the same rank and leaves no gaps afterwards?,DENSE_RANK(),RANK(),ROW_NUMBER(),NTILE()

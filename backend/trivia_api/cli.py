@@ -93,32 +93,34 @@ def cmd_list_users(_args: argparse.Namespace) -> None:
             print(f"{u.id}\t{u.email}\t{u.role}")
 
 
-def _import(rows: list[dict[str, str]]) -> None:
+def _import(*paths: Path | str) -> None:
     from .routers.questions import import_rows
 
     # Validate everything first so a bad row never leaves a partial import behind.
     parsed: list[ImportRow] = []
-    for i, r in enumerate(rows, start=1):
-        try:
-            parsed.append(ImportRow(**r))
-        except ValidationError as e:
-            sys.exit(f"Row {i} is invalid: {e}")
+    for path in paths:
+        for i, r in enumerate(_read_csv(path), start=1):
+            try:
+                parsed.append(ImportRow(**r))
+            except ValidationError as e:
+                sys.exit(f"{path}: row {i} is invalid: {e}")
 
-    total = 0
+    total = skipped = 0
     with dbmod.SessionLocal() as db:
         for start in range(0, len(parsed), IMPORT_MAX_ROWS):
             result = import_rows(db, ImportIn(rows=parsed[start : start + IMPORT_MAX_ROWS]))
             total += result.imported
+            skipped += result.skipped
             for name in result.categories_created:
                 print(f"Created category {name}")
-    print(f"Imported {total} questions")
+    print(f"Imported {total} questions" + (f", skipped {skipped} already present" if skipped else ""))
 
 
 def _read_csv(path: Path | str) -> list[dict[str, str]]:
     with open(path, newline="", encoding="utf-8-sig") as fh:
         rows = [r for r in csv.DictReader(fh) if any((v or "").strip() for v in r.values())]
     if not rows:
-        sys.exit("CSV has no rows")
+        sys.exit(f"{path}: CSV has no rows")
     return rows
 
 
@@ -127,11 +129,11 @@ def cmd_seed(args: argparse.Namespace) -> None:
         if not args.force and db.scalar(select(func.count(Category.id))):
             print("Database already has categories; skipping seed (use --force to add anyway)")
             return
-    _import(_read_csv(SEED_CSV))
+    _import(SEED_CSV)
 
 
 def cmd_import_csv(args: argparse.Namespace) -> None:
-    _import(_read_csv(args.path))
+    _import(*args.paths)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -159,8 +161,8 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--force", action="store_true")
     sp.set_defaults(fn=cmd_seed)
 
-    sp = sub.add_parser("import-csv", help="Import questions from a CSV in the export format")
-    sp.add_argument("path")
+    sp = sub.add_parser("import-csv", help="Add questions from CSV files in the export format")
+    sp.add_argument("paths", nargs="+", metavar="FILE.csv")
     sp.set_defaults(fn=cmd_import_csv)
 
     args = p.parse_args(argv)

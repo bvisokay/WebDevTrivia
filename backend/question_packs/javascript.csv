@@ -1,0 +1,25 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+javascript,"What does this log? console.log([1, 2, 3].includes(""2""))",false,true,1,TypeError
+javascript,"What does this log? console.log([10, 9, 1].sort())","[1, 10, 9]","[1, 9, 10]","[10, 9, 1]","[9, 10, 1]"
+javascript,"What are the values of ""5"" - 2 and ""5"" + 2?","3 and ""52""",3 and 7,"""52"" and 3","NaN and ""52"""
+javascript,"What does this log? console.log(null ?? ""a"", 0 ?? ""b"")",a 0,a b,null 0,null b
+javascript,"What does this log? console.log(0 || ""x"", 0 && ""y"")",x 0,0 y,x y,0 0
+javascript,What does this log? console.log(typeof NaN),number,NaN,undefined,object
+javascript,What does this log? console.log([] === []),false,true,undefined,TypeError
+javascript,What does this log? const { a = 5 } = { a: undefined }; console.log(a),5,undefined,null,ReferenceError
+javascript,"What does this log? console.log(Boolean(""false""))",true,false,undefined,TypeError
+javascript,What is the main difference between == and ===?,=== compares without type coercion,== compares without type coercion,=== works only on numbers,== compares object contents
+javascript,What is a closure?,A function that keeps access to its outer scope,A function that runs only once,An object with no prototype,A block that catches errors
+javascript,How does 'this' behave in an arrow function?,It is taken from the enclosing scope,It is always the global object,It is the object the function is called on,It is always undefined
+javascript,What does Promise.all do if one of its promises rejects?,Rejects with that reason,"Waits, then returns only the successful results",Retries the failed promise,Resolves with null for the failed promise
+javascript,"Which method waits for every promise to finish, whether it succeeds or fails?",Promise.allSettled,Promise.all,Promise.race,Promise.any
+javascript,Which runs first after the current synchronous code finishes?,A resolved promise's .then callback,A setTimeout callback with a delay of 0,A setInterval callback,A callback for a later click event
+javascript,What does an async function always return?,A promise,undefined,A generator,A callback
+javascript,What happens when you access a let variable before its declaration in the same scope?,A ReferenceError is thrown,It returns undefined,It returns null,It creates a global variable
+javascript,Which operator safely reads a nested property that may not exist?,?.,??,&&=,...
+javascript,What does the spread in const copy = { ...obj } create?,A shallow copy of obj,A deep copy of obj,A reference to the same object,A frozen version of obj
+javascript,Which array method changes the original array?,splice,slice,concat,map
+javascript,What does event delegation mean?,Using one parent listener for many children,Sending events to a web worker,Removing listeners after they run once,Triggering events from the server
+javascript,What does event.preventDefault() do?,Stops the browser's default action for the event,Stops the event from bubbling to parents,Removes the event listener,Cancels all pending timers
+javascript,What does debouncing a function do?,Delays it until calls have stopped for a set time,Runs it at most once per fixed interval during calls,Runs it twice to check the result,Caches its result forever
+javascript,"Which collection holds keys weakly, so they can be garbage collected?",WeakMap,Map,Set,Array

@@ -141,6 +141,7 @@ class ImportIn(BaseModel):
 
 class ImportOut(BaseModel):
     imported: int
+    skipped: int = 0
     categories_created: list[str]
 
 

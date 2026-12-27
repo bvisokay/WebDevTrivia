@@ -1,0 +1,47 @@
+category,question,correct_answer,incorrect_answer_1,incorrect_answer_2,incorrect_answer_3
+pcap,"What does this print? print(""python""[1:4])",yth,pyt,ytho,tho
+pcap,"What does this print? print(""abcdef""[::-2])",fdb,ace,eca,bdf
+pcap,"What does this print? print(""Hello"".find(""z""))",-1,0,None,ValueError is raised
+pcap,"What happens when ""Hello"".index(""z"") is evaluated?",ValueError is raised,It returns -1,It returns None,IndexError is raised
+pcap,"What does this print? print(""10"" * 3)",101010,30,10 10 10,TypeError is raised
+pcap,"What does this print? print(ord(""a"") - ord(""A""))",32,-32,26,0
+pcap,"What does this print? print(chr(ord(""A"") + 2))",C,B,67,A2
+pcap,"What does this print? print(""a-b-c"".split(""-"", 1))","['a', 'b-c']","['a', 'b', 'c']","['a-b', 'c']",['a']
+pcap,"What does this print? print(""abc"" < ""abd"", ""Z"" < ""a"")",True True,True False,False True,False False
+pcap,"What does this print? s = ""abc""; s.replace(""a"", ""x""); print(s)",abc,xbc,None,TypeError is raised
+pcap,"What does this print? print(""-"".join([""1"", ""2"", ""3""]))",1-2-3,-123,123-,['1-2-3']
+pcap,"What does this print? print(""12a"".isdigit(), ""12a"".isalnum())",False True,True True,True False,False False
+pcap,What does this print? print([x * x for x in range(5) if x % 2]),"[1, 9]","[0, 4, 16]","[1, 4, 9]","[1, 9, 25]"
+pcap,"What does this print? print(list(filter(lambda n: n > 2, [1, 2, 3, 4])))","[3, 4]","[2, 3, 4]","[False, False, True, True]","[1, 2]"
+pcap,"What does this print? print(list(map(lambda x: x + 1, [1, 2])))","[2, 3]","[1, 2, 1]","[1, 2]","[3, 4]"
+pcap,What does this print? fs = [lambda: i for i in range(3)]; print([f() for f in fs]),"[2, 2, 2]","[0, 1, 2]","[0, 0, 0]","[3, 3, 3]"
+pcap,"What does this print? g = (x for x in range(3)); print(sum(g), sum(g))",3 0,3 3,0 3,6 0
+pcap,"What does this print? a = [1, 2]; b = a; b.append(3); print(a)","[1, 2, 3]","[1, 2]",[3],"[1, 2, [3]]"
+pcap,"What does this print? import math; print(math.ceil(-2.5), math.floor(-2.5), math.trunc(-2.5))",-2 -3 -2,-3 -2 -2,-2 -3 -3,-3 -2 -3
+pcap,"What does this print? print(isinstance(True, int), issubclass(bool, int))",True True,False False,True False,False True
+pcap,What is the value of __name__ in a file that is run directly?,"""__main__""",The file's name without .py,"""main""",None
+pcap,Which function lists the names defined in a module?,dir(),list(),names(),help()
+pcap,Which statement imports only sqrt from the math module?,from math import sqrt,import sqrt from math,import math.sqrt,from sqrt import math
+pcap,Which list does Python search for modules to import?,sys.path,os.environ,sys.modules_path,platform.path
+pcap,Which file traditionally marks a directory as a regular Python package?,__init__.py,__main__.py,package.py,setup.cfg
+pcap,Which function in the random module returns k unique items chosen from a sequence?,random.sample(),random.choices(),random.randint(),random.seed()
+pcap,"In a try statement, when does the else block run?",When the try block raises no exception,When any exception is raised,"Always, even after an exception",Only when finally is missing
+pcap,When does the finally block of a try statement run?,Whether or not an exception occurred,Only when an exception occurred,Only when no exception occurred,Only when except is missing
+pcap,Which order of except clauses lets a ZeroDivisionError be handled by its own branch?,ZeroDivisionError before ArithmeticError,ArithmeticError before ZeroDivisionError,Exception before ZeroDivisionError,BaseException before ZeroDivisionError
+pcap,"Which exception does the expression [1, 2, 3][5] raise?",IndexError,KeyError,ValueError,TypeError
+pcap,"Which exception does int(""abc"") raise?",ValueError,TypeError,NameError,SyntaxError
+pcap,Which class do IndexError and KeyError both inherit from directly?,LookupError,ArithmeticError,ValueError,OSError
+pcap,What does a bare 'raise' statement do inside an except block?,Re-raises the exception being handled,Raises a new Exception with no message,Ends the program silently,Raises a SyntaxError
+pcap,Which exception is raised when an assert statement fails?,AssertionError,ValueError,RuntimeError,TypeError
+pcap,What does 'self' refer to in an instance method?,The object the method was called on,The class itself,The parent class,The module that contains the class
+pcap,"Inside class A, an attribute is set as self.__x = 1. How can it be read through an object 'obj' from outside?",obj._A__x,obj.__x,obj.A.__x,obj.x
+pcap,What is the difference between a class variable and an instance variable?,A class variable is shared by all instances; an instance variable belongs to one,An instance variable is shared by all instances; a class variable belongs to one,Class variables cannot be changed,Instance variables must be defined outside methods
+pcap,Which method does print() use to get an object's readable text if the class defines it?,__str__,__init__,__name__,__dict__
+pcap,Which built-in function checks whether an object has an attribute with a given name?,hasattr(),getattr(),isinstance(),id()
+pcap,"With 'class D(B, C)', where B and C are unrelated classes, which is searched first for a method not defined in D?",B,C,object,Both at once
+pcap,Which attribute holds an object's instance variables as a dictionary?,__dict__,__vars__,__bases__,__module__
+pcap,What does super().__init__() usually do in a subclass?,Calls the parent class's initializer,Creates a new parent object,Deletes the parent's attributes,Turns the class into a singleton
+pcap,Which keyword makes a function a generator?,yield,return,generate,async
+pcap,Which keyword lets a nested function rebind a variable in its enclosing function?,nonlocal,global,static,outer
+pcap,"What does open(""data.txt"", ""w"") do if the file already exists?",Empties the file and opens it for writing,Appends to the end of the file,Raises FileExistsError,Opens the file for reading only
+pcap,What does the read() method of a text file return at the end of the file?,An empty string,None,-1,EOFError is raised

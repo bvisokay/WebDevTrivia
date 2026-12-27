@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import pytest
 from alembic import command
@@ -9,7 +10,10 @@ from sqlalchemy import create_engine, inspect
 from trivia_api import cli
 from trivia_api.cli import alembic_config
 from trivia_api.models import Base, Category, Question, User
+from trivia_api.schemas import IMPORT_MAX_ROWS
 from trivia_api.security import verify_password
+
+PACKS = sorted((Path(__file__).parents[1] / "question_packs").glob("*.csv"))
 
 
 def test_migrations_match_models(tmp_path):
@@ -66,3 +70,20 @@ def test_import_csv_rejects_bad_rows_without_writing(engine, db, tmp_path):
     with pytest.raises(SystemExit):
         cli.main(["import-csv", str(p)])
     assert db.query(Question).count() == 0
+
+
+def test_question_packs_import_and_reimport(engine, db, capsys):
+    assert {"devops", "security", "it-fundamentals", "pcap"} <= {p.stem for p in PACKS}
+    sizes = {p.stem: len(cli._read_csv(p)) for p in PACKS}
+    # Each pack must also fit in a single upload on the admin page.
+    assert all(20 <= n <= IMPORT_MAX_ROWS for n in sizes.values()), sizes
+
+    paths = [str(p) for p in PACKS]
+    cli.main(["import-csv", *paths])
+    # Also proves no pack repeats a question or uses another pack's category.
+    assert {c.name: len(c.questions) for c in db.query(Category)} == sizes
+
+    capsys.readouterr()
+    cli.main(["import-csv", *paths])
+    assert f"Imported 0 questions, skipped {sum(sizes.values())} already present" in capsys.readouterr().out
+    assert db.query(Question).count() == sum(sizes.values())

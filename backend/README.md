@@ -20,10 +20,28 @@ trivia-admin create-admin EMAIL           # prompts for a password (min 8 chars)
 trivia-admin set-password EMAIL           # also signs out that user's sessions
 trivia-admin list-users | delete-user EMAIL
 trivia-admin seed [--force]               # starter questions from trivia_api/seed_questions.csv
-trivia-admin import-csv FILE.csv          # same format as the UI's Export; all rows validated first
+trivia-admin import-csv FILE.csv...       # same format as the UI's Export; all rows validated first
 ```
 
 `--password-stdin` reads the password from stdin, for scripts.
+
+## Question packs
+
+`question_packs/` holds one CSV per category. Load them from the host, from this directory:
+
+```bash
+trivia-admin import-csv question_packs/*.csv
+```
+
+or upload them one at a time on the admin Import page (`/manage/import`).
+
+Imports only add. A question whose exact text is already in the same category is skipped, so you can append rows to a pack and import it again. This also means:
+
+- Changing the answers in a CSV does not update a question that is already in the database. Edit it on the manage page.
+- Changing the question text, in the CSV or on the manage page, makes the next import add the CSV version as a new question.
+- A question you deleted comes back on the next import unless you also remove it from the CSV.
+
+Limits: 250 characters per question, 100 per answer, 100 rows per upload on the admin page, and category names of 3 to 40 characters (hence `it-fundamentals`). Questions show as a single line of text, so write code samples on one line.
 
 ## API
 
@@ -41,7 +59,7 @@ Interactive docs: `/api/docs`.
 | GET | `/api/quiz?amount=5&category_id=` | | random sample, `amount` 1–50 |
 | GET / POST | `/api/questions` | admin | |
 | PATCH / DELETE | `/api/questions/{id}` | admin | |
-| POST | `/api/questions/import` | admin | `{rows: [...]}`, ≤100 rows, all-or-nothing, creates missing categories |
+| POST | `/api/questions/import` | admin | `{rows: [...]}`, ≤100 rows, all-or-nothing, creates missing categories, skips existing questions |
 | POST | `/api/support` | | `{name, email, message}` |
 
 **Security model.**

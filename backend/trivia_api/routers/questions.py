@@ -120,14 +120,22 @@ def delete_question(question_id: int, db: Session = Depends(get_db)) -> None:
 
 @admin.post("/import", response_model=ImportOut)
 def import_questions(body: ImportIn, db: Session = Depends(get_db)) -> ImportOut:
-    """Bulk import in the CSV row format. All-or-nothing; missing categories are created."""
+    """Bulk import in the CSV row format. All-or-nothing; missing categories are created, existing questions skipped."""
     return import_rows(db, body)
 
 
 def import_rows(db: Session, body: ImportIn) -> ImportOut:
+    """Add rows whose (category, question text) is not in the database yet, so a CSV can be re-imported safely."""
+    seen = {(name, text) for name, text in db.execute(select(Category.name, Question.question).join(Question.category))}
+    imported = 0
     existing = {c.name: c for c in db.scalars(select(Category))}
     created: list[str] = []
     for row in body.rows:
+        key = (row.category, row.question)
+        if key in seen:
+            continue
+        seen.add(key)
+        imported += 1
         cat = existing.get(row.category)
         if cat is None:
             cat = Category(name=row.category)
@@ -145,4 +153,4 @@ def import_rows(db: Session, body: ImportIn) -> ImportOut:
             )
         )
     db.commit()
-    return ImportOut(imported=len(body.rows), categories_created=created)
+    return ImportOut(imported=imported, skipped=len(body.rows) - imported, categories_created=created)
