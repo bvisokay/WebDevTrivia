@@ -6,8 +6,10 @@ import { validateCategoryName } from "../../lib/util"
 import { useFlash } from "../../store/GlobalContext"
 
 //styles
-import { SectionNarrow, SectionTitle, FormControl, LiveValidateMessage } from "../../styles/GlobalComponents"
-import { BtnPrimary } from "../../styles/GlobalComponents/Button"
+import { inputClass } from "../../lib/ui"
+import Button from "../ui/Button"
+import Card from "../ui/Card"
+import Field from "../ui/Field"
 
 type NewCategoryActionTypes = { type: "clearField" } | { type: "nameChange"; value: string } | { type: "submitRequest" } | { type: "saveRequestStarted" } | { type: "saveRequestFinished" }
 
@@ -93,19 +95,25 @@ const NewCategoryForm = () => {
   }
 
   return (
-    <SectionNarrow>
-      <SectionTitle>Add New Category</SectionTitle>
-      <form onSubmit={newCategoryHandler}>
-        <FormControl>
-          <label htmlFor="category-name">Category</label>
-          <input id="category-name" autoFocus type="text" value={state.name.value} onChange={e => dispatch({ type: "nameChange", value: e.target.value })} />
-          {state.name.hasErrors && <LiveValidateMessage>{state.name.message}</LiveValidateMessage>}
-        </FormControl>
-        <BtnPrimary type="submit" disabled={state.isSaving}>
-          {state.isSaving ? "Saving..." : "Add"}
-        </BtnPrimary>
+    <Card className="p-5 sm:p-6">
+      <form onSubmit={newCategoryHandler} className="space-y-5">
+        <Field id="category-name" label="Category Name" error={state.name.hasErrors && state.name.message}>
+          {props => (
+            <input
+              {...props}
+              autoFocus
+              type="text"
+              className={inputClass}
+              value={state.name.value}
+              onChange={e => dispatch({ type: "nameChange", value: e.target.value })}
+            />
+          )}
+        </Field>
+        <Button type="submit" disabled={state.isSaving}>
+          {state.isSaving ? "Saving..." : "Add Category"}
+        </Button>
       </form>
-    </SectionNarrow>
+    </Card>
   )
 }
 

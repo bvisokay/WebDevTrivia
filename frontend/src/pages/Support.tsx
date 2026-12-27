@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { useAppDispatch } from "../store/GlobalContext"
 import SupportForm from "../components/SupportForm"
-import { SectionTitle, SectionText, SectionNarrow, SectionDivider } from "../styles/GlobalComponents"
+import PageHeader from "../components/ui/PageHeader"
 
 const Support = () => {
   const appDispatch = useAppDispatch()
@@ -10,13 +10,8 @@ const Support = () => {
   }, [appDispatch])
 
   return (
-    <div>
-      <SectionNarrow style={{ backgroundColor: "transparent" }}>
-        <SectionTitle>Support</SectionTitle>
-        <SectionDivider />
-        <SectionText>See an Error&#63; Need Assistance&#63; Please complete the form below.</SectionText>
-      </SectionNarrow>
-
+    <div className="mx-auto w-full max-w-xl">
+      <PageHeader title="Support" description="See an Error? Need Assistance? Please complete the form below." />
       <SupportForm />
     </div>
   )

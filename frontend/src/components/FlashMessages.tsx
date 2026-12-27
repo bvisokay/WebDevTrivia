@@ -1,60 +1,6 @@
 import { useEffect } from "react"
-import styled from "styled-components"
-import { FaWindowClose } from "react-icons/fa"
+import { FiX } from "react-icons/fi"
 import { useAppDispatch, useAppState } from "../store/GlobalContext"
-
-const FlashMessageContainer = styled.div`
-  width: 80%;
-  max-width: 450px;
-  border-radius: var(--roundness);
-  position: absolute;
-  display: block;
-  margin: 0 auto;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 160px;
-  z-index: 999;
-`
-
-const FlashMessageBox = styled.div`
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 999;
-  background-color: var(--msg-bg-color);
-  border: var(--border-width) solid var(--primary);
-  border-radius: var(--roundness);
-  margin: 0.5rem 0;
-  padding: 1rem 1rem;
-  color: var(--msg-color);
-  font-weight: bold;
-
-  button {
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: var(--border-width) solid transparent;
-    border-radius: var(--roundness);
-    background-color: transparent;
-    color: white;
-    font-size: 0.7rem;
-    padding: 0 0.15rem;
-    font-weight: 700;
-    svg {
-      font-size: 1.5rem;
-      fill: var(--msg-color);
-    }
-    &:hover {
-      cursor: pointer;
-    }
-    &:focus {
-      outline: var(--border-width) solid var(--msg-color);
-      border-radius: var(--roundness);
-    }
-  }
-`
 
 const DISPLAY_MS = 5000
 
@@ -69,16 +15,29 @@ const FlashMessages = () => {
   }, [flashMessages, appDispatch])
 
   return (
-    <FlashMessageContainer role="status" aria-live="polite">
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-center gap-2"
+    >
       {flashMessages.map(msg => (
-        <FlashMessageBox key={msg.id}>
-          <span>{msg.text}</span>
-          <button aria-label="close message" onClick={() => appDispatch({ type: "removeFlashMessage", id: msg.id })}>
-            <FaWindowClose />
+        <div
+          key={msg.id}
+          data-flash-message
+          className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-4 rounded-lg bg-[#14212b] py-2 pr-2 pl-4 text-sm font-medium text-white shadow-lg dark:bg-white dark:text-[#14212b]"
+        >
+          <span className="min-w-0 break-words">{msg.text}</span>
+          <button
+            type="button"
+            aria-label="close message"
+            className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-current/15"
+            onClick={() => appDispatch({ type: "removeFlashMessage", id: msg.id })}
+          >
+            <FiX aria-hidden />
           </button>
-        </FlashMessageBox>
+        </div>
       ))}
-    </FlashMessageContainer>
+    </div>
   )
 }
 export default FlashMessages

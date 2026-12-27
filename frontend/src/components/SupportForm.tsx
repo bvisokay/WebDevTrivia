@@ -5,8 +5,10 @@ import { api, errorMessages } from "../api/client"
 import { useFlash } from "../store/GlobalContext"
 
 // styles
-import { FormControl, SectionNarrow, LiveValidateMessage } from "../styles/GlobalComponents"
-import { BtnPrimary } from "../styles/GlobalComponents/Button"
+import { inputClass, textareaClass } from "../lib/ui"
+import Button from "./ui/Button"
+import Card from "./ui/Card"
+import Field from "./ui/Field"
 
 type SupportFormActionTypes =
   | { type: "clearFields" } //
@@ -175,28 +177,49 @@ const SupportForm = () => {
   }
 
   return (
-    <SectionNarrow>
-      <form onSubmit={submitHandler}>
-        <FormControl>
-          <label htmlFor="name">Name</label>
-          <input id="name" autoFocus aria-label="Name" type="text" value={state.name.value} onChange={e => dispatch({ type: "nameCheck", value: e.target.value })} />
-          {state.name.hasErrors && <LiveValidateMessage>{state.name.message}</LiveValidateMessage>}
-        </FormControl>
-        <FormControl>
-          <label htmlFor="email">Email</label>
-          <input id="email" aria-label="Email" type="text" value={state.email.value} onChange={e => dispatch({ type: "emailCheck", value: e.target.value })} />
-          {state.email.hasErrors && <LiveValidateMessage>{state.email.message}</LiveValidateMessage>}
-        </FormControl>
-        <FormControl>
-          <label htmlFor="message">Your Message</label>
-          <textarea id="message" aria-label="Message" rows={8} value={state.message.value} onChange={e => dispatch({ type: "messageCheck", value: e.target.value })} />
-          {state.message.hasErrors && <LiveValidateMessage>{state.message.message}</LiveValidateMessage>}
-        </FormControl>
-        <BtnPrimary type="submit" disabled={state.isSaving}>
+    <Card className="p-5 sm:p-6">
+      <form onSubmit={submitHandler} className="space-y-5">
+        <Field id="name" label="Name" error={state.name.hasErrors && state.name.message}>
+          {props => (
+            <input
+              {...props}
+              autoFocus
+              autoComplete="name"
+              type="text"
+              className={inputClass}
+              value={state.name.value}
+              onChange={e => dispatch({ type: "nameCheck", value: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field id="email" label="Email" error={state.email.hasErrors && state.email.message}>
+          {props => (
+            <input
+              {...props}
+              autoComplete="email"
+              type="text"
+              className={inputClass}
+              value={state.email.value}
+              onChange={e => dispatch({ type: "emailCheck", value: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field id="message" label="Your Message" error={state.message.hasErrors && state.message.message}>
+          {props => (
+            <textarea
+              {...props}
+              rows={8}
+              className={textareaClass}
+              value={state.message.value}
+              onChange={e => dispatch({ type: "messageCheck", value: e.target.value })}
+            />
+          )}
+        </Field>
+        <Button type="submit" disabled={state.isSaving}>
           {state.isSaving ? "Sending..." : "Submit"}
-        </BtnPrimary>
+        </Button>
       </form>
-    </SectionNarrow>
+  </Card>
   )
 }
 

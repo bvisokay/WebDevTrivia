@@ -1,7 +1,7 @@
 import { api, errorMessages } from "../../api/client"
 import { useFlash } from "../../store/GlobalContext"
 import ProfileForm, { type PasswordChange } from "./ProfileForm"
-import { SectionTitle } from "../../styles/GlobalComponents"
+import Card from "../ui/Card"
 
 const UserProfile = () => {
   const flash = useFlash()
@@ -18,10 +18,10 @@ const UserProfile = () => {
   }
 
   return (
-    <>
-      <SectionTitle>Update Password</SectionTitle>
+    <Card className="p-5 sm:p-6">
+      <h2 className="mb-5 text-lg font-semibold">Update Password</h2>
       <ProfileForm onChangePassword={changePasswordHandler} />
-    </>
+    </Card>
   )
 }
 

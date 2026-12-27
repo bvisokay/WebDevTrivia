@@ -3,8 +3,10 @@ import { api, errorMessages } from "../../api/client"
 import { normalizeCategoryName, validateCategoryName } from "../../lib/util"
 import { useFlash } from "../../store/GlobalContext"
 import type { Category } from "../../lib/types"
-import { BtnSmall } from "../../styles/GlobalComponents/Button"
-import { FormControl, Modal } from "../../styles/GlobalComponents"
+import { inputClass } from "../../lib/ui"
+import Button from "../ui/Button"
+import Dialog from "../ui/Dialog"
+import Field from "../ui/Field"
 
 interface EditCategoryModalProps {
   tgtCategory: Category
@@ -40,25 +42,28 @@ const EditCategoryModal = ({ tgtCategory, closeModalHandler, onSaved }: EditCate
   }
 
   return (
-    <Modal role="dialog" aria-modal="true">
+    <Dialog title="Rename Category" onClose={closeModalHandler}>
       <form
         onSubmit={e => {
           e.preventDefault()
           void confirmEditHandler()
         }}
       >
-        <FormControl>
-          <label htmlFor="edit-category-name">Edit Category Name</label>
-          <input autoFocus id="edit-category-name" type="text" value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} />
-        </FormControl>
-        <BtnSmall type="button" onClick={closeModalHandler}>
-          Cancel
-        </BtnSmall>
-        <BtnSmall type="submit" disabled={saving}>
-          Confirm
-        </BtnSmall>
+        <Field id="edit-category-name" label="Category Name">
+          {props => (
+            <input {...props} autoFocus type="text" className={inputClass} value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} />
+          )}
+        </Field>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="outline" onClick={closeModalHandler}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving..." : "Save"}
+          </Button>
+        </div>
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 

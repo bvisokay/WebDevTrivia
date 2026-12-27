@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
-import { BsSunFill, BsFillMoonStarsFill } from "react-icons/bs"
-import { CX_IconDiv } from "../styles/GlobalComponents"
+import { FiMoon, FiSun } from "react-icons/fi"
+import Button from "./ui/Button"
 
 const ThemeToggle = () => {
   const [activeTheme, setActiveTheme] = useState(document.body.dataset.theme || "")
@@ -12,9 +12,9 @@ const ThemeToggle = () => {
   }, [activeTheme])
 
   return (
-    <CX_IconDiv aria-label={`Change to ${inactiveTheme} mode`} title={`Change to ${inactiveTheme} mode`} type="button" onClick={() => setActiveTheme(inactiveTheme)}>
-      {activeTheme === "dark" ? <BsSunFill aria-hidden={true} /> : <BsFillMoonStarsFill aria-hidden={true} />}
-    </CX_IconDiv>
+    <Button variant="ghost" size="icon" aria-label={`Change to ${inactiveTheme} mode`} title={`Change to ${inactiveTheme} mode`} onClick={() => setActiveTheme(inactiveTheme)}>
+      {activeTheme === "dark" ? <FiSun aria-hidden /> : <FiMoon aria-hidden />}
+    </Button>
   )
 }
 

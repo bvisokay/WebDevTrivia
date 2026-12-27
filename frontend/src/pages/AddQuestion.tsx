@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { api } from "../api/client"
 import AddQuestionForm from "../components/AddQuestionForm/AddQuestionForm"
 import LoadingError from "../components/LoadingError"
+import Loading from "../components/ui/Loading"
 import type { Category } from "../lib/types"
 
 const AddQuestion = () => {
@@ -16,7 +17,7 @@ const AddQuestion = () => {
   }, [])
 
   if (error) return <LoadingError />
-  if (!categories) return <p>Loading...</p>
+  if (!categories) return <Loading />
   return <AddQuestionForm categories={categories} />
 }
 

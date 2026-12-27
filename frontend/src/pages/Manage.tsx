@@ -1,119 +1,25 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
-import styled from "styled-components"
-import { FiEdit, FiTrash2, FiPlusSquare } from "react-icons/fi"
-import { BsFillArrowDownCircleFill, BsFillArrowUpCircleFill } from "react-icons/bs"
+import { FiChevronDown, FiDownload, FiEdit2, FiPlus, FiTrash2, FiUpload } from "react-icons/fi"
 
 import { api } from "../api/client"
 import { downloadText, questionsToCsv } from "../lib/util"
 import type { Category, Question } from "../lib/types"
 
-import Backdrop from "../components/Backdrop/Backdrop"
 import LoadingError from "../components/LoadingError"
 import DeleteCategoryModal from "../components/DeleteCategoryModal/DeleteCategoryModal"
 import EditCategoryModal from "../components/EditCategoryModal/EditCategoryModal"
 import DeleteQuestionModal from "../components/DeleteQuestionModal/DeleteQuestionModal"
 import EditQuestionModal from "../components/EditQuestionModal/EditQuestionModal"
 
-import { Section, ListItem, SectionTitle2, QuestionCardRow, TitleArea } from "../styles/GlobalComponents"
-import { BtnSmall, IconContainer } from "../styles/GlobalComponents/Button"
-import { breakpoints } from "../styles/breakpoints"
+import Button from "../components/ui/Button"
+import Card from "../components/ui/Card"
+import Loading from "../components/ui/Loading"
+import PageHeader from "../components/ui/PageHeader"
+import { buttonClass, cn } from "../lib/ui"
 
-const CategoryBtn = styled.button`
-  border: none;
-  background-color: transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-primary);
-  padding: 0.75rem 0.5rem;
-
-  &:hover {
-    cursor: pointer;
-  }
-`
-
-const BtnContainer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-
-  @media ${breakpoints.sm} {
-    margin: 0 0 0 0.5rem;
-  }
-
-  /* New Q button */
-  button {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    border-radius: var(--roundness);
-    margin: 0.1rem;
-    padding: 0.2rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    &:hover {
-      cursor: pointer;
-      background-color: var(--tertiary);
-    }
-
-    /* on the list items not the title area */
-    svg {
-      font-size: 1rem;
-    }
-  }
-
-  a {
-    margin-right: 0.2rem;
-  }
-
-  /* Plus and export icon */
-  a svg {
-    font-size: 1.25rem;
-    color: var(--color-text-primary);
-    margin: 0 0.1rem;
-
-    @media ${breakpoints.sm} {
-      font-size: 1.75rem;
-    }
-
-    @media ${breakpoints.md} {
-      font-size: 2rem;
-    }
-
-    path {
-      stroke: white;
-    }
-  }
-
-  .CSVLink,
-  button.CSVLink {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 4px 2px;
-    padding: 4px;
-    font-family: var(--font-primary);
-    color: #fff;
-    cursor: pointer;
-    background: var(--primary);
-    border: none;
-    border-radius: var(--roundness);
-    font-size: 0.7rem;
-
-    @media ${breakpoints.sm} {
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-  }
-`
-
-const panelStyle = {
-  backgroundColor: "var(--color-bg-tertiary)",
-  padding: "1rem 1rem .5rem 1rem",
-  maxWidth: "600px"
-}
+const filterClass = (active: boolean) =>
+  cn("flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted", active && "bg-accent font-medium")
 
 type ModalState =
   | { kind: "editCategory"; category: Category }
@@ -163,118 +69,122 @@ const ManagePage = () => {
     downloadText(name, questionsToCsv(visibleQuestions))
   }
 
+  const selectFilter = (id: number | null) => {
+    setCatFilter(id)
+    setIsCatsMenuOpen(false)
+  }
+
   const closeModalHandler = () => setModal(null)
   const onSaved = () => setVersion(v => v + 1)
 
-  if (loading) return <p>Loading...</p>
+  if (loading) return <Loading />
   if (loadError) return <LoadingError />
 
   return (
-    <Section>
-      <Section style={panelStyle}>
-        <TitleArea>
-          <SectionTitle2>Categories ({categories.length})</SectionTitle2>
-          <BtnContainer>
-            <Link to="/manage/categories/new" aria-label="Add category" title="Add category">
-              <FiPlusSquare />
+    <>
+      <PageHeader title="Manage" />
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <Card className="p-4">
+          <div className="flex items-center gap-1">
+            <h2 className="mr-auto font-semibold">Categories ({categories.length})</h2>
+            <Link to="/manage/categories/new" className={buttonClass({ variant: "ghost", size: "icon" })} aria-label="Add category" title="Add category">
+              <FiPlus aria-hidden />
             </Link>
-            <IconContainer
+            {/* The list is always visible on large screens */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
               aria-label={isCatsMenuOpen ? "Hide categories" : "Show categories"}
               aria-expanded={isCatsMenuOpen}
               onClick={() => setIsCatsMenuOpen(prev => !prev)}
             >
-              {!isCatsMenuOpen ? <BsFillArrowDownCircleFill /> : <BsFillArrowUpCircleFill />}
-            </IconContainer>
-          </BtnContainer>
-        </TitleArea>
-        {isCatsMenuOpen && (
-          <ul className="categoryList">
+              <FiChevronDown aria-hidden className={cn("transition-transform", isCatsMenuOpen && "rotate-180")} />
+            </Button>
+          </div>
+          <ul className={cn("mt-3 space-y-1 lg:block", !isCatsMenuOpen && "hidden")}>
+            <li className="flex">
+              <button type="button" aria-pressed={catFilter === null} className={filterClass(catFilter === null)} onClick={() => selectFilter(null)}>
+                All questions
+                <span className="text-muted-foreground tabular-nums">{questions.length}</span>
+              </button>
+            </li>
             {categories.map(category => (
-              <ListItem key={category.id}>
-                <div>
-                  <CategoryBtn
-                    onClick={() => {
-                      setCatFilter(category.id)
-                      setIsCatsMenuOpen(false)
-                    }}
-                  >
-                    {category.name} ({category.question_count})
-                  </CategoryBtn>
-                </div>
-                <BtnContainer>
-                  <button aria-label={`Rename ${category.name}`} onClick={() => setModal({ kind: "editCategory", category })}>
-                    <FiEdit />
-                  </button>
-                  <button aria-label={`Delete ${category.name}`} onClick={() => setModal({ kind: "deleteCategory", category })}>
-                    <FiTrash2 />
-                  </button>
-                </BtnContainer>
-              </ListItem>
+              <li key={category.id} className="flex items-center">
+                <button
+                  type="button"
+                  aria-pressed={catFilter === category.id}
+                  className={filterClass(catFilter === category.id)}
+                  onClick={() => selectFilter(category.id)}
+                >
+                  <span className="min-w-0 break-words">{category.name}</span>
+                  <span className="text-muted-foreground tabular-nums">{category.question_count}</span>
+                </button>
+                <Button variant="ghost" size="icon" aria-label={`Rename ${category.name}`} onClick={() => setModal({ kind: "editCategory", category })}>
+                  <FiEdit2 aria-hidden />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label={`Delete ${category.name}`} onClick={() => setModal({ kind: "deleteCategory", category })}>
+                  <FiTrash2 aria-hidden />
+                </Button>
+              </li>
             ))}
           </ul>
-        )}
-      </Section>
+        </Card>
 
-      <br />
+        <Card>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b p-4">
+            <div className="mr-auto flex flex-wrap items-center gap-x-3">
+              <h2 className="font-semibold">
+                {filterCategory ? filterCategory.name : "Questions"} ({visibleQuestions.length})
+              </h2>
+              {filterCategory && (
+                <Button variant="ghost" size="sm" onClick={() => setCatFilter(null)}>
+                  Remove Filter
+                </Button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/manage/import" className={buttonClass({ variant: "outline", size: "sm" })}>
+                <FiUpload aria-hidden /> Import
+              </Link>
+              <Button variant="outline" size="sm" onClick={exportHandler} disabled={!visibleQuestions.length}>
+                <FiDownload aria-hidden /> Export
+              </Button>
+              <Link to="/manage/questions/new" className={buttonClass({ size: "sm" })}>
+                <FiPlus aria-hidden /> Add question
+              </Link>
+            </div>
+          </div>
 
-      <Section style={panelStyle}>
-        <TitleArea>
-          <SectionTitle2>
-            Questions{" "}
-            {!filterCategory ? (
-              `(${questions.length})`
-            ) : (
-              <>
-                <p>
-                  Filtering - {filterCategory.name} ({visibleQuestions.length})
-                </p>
-                <BtnSmall onClick={() => setCatFilter(null)}>Remove Filter</BtnSmall>
-              </>
-            )}
-          </SectionTitle2>
+          {!visibleQuestions.length && (
+            <p className="p-8 text-center text-muted-foreground">
+              {questions.length ? "No questions in this category yet." : "No questions yet. Add one, or import a CSV."}
+            </p>
+          )}
 
-          <BtnContainer>
-            <Link to="/manage/questions/new" aria-label="Add question" title="Add question">
-              <FiPlusSquare />
-            </Link>
-            <button className="CSVLink" onClick={exportHandler} disabled={!visibleQuestions.length}>
-              Export
-            </button>
-            <Link to="/manage/import" className="CSVLink">
-              Import
-            </Link>
-          </BtnContainer>
-        </TitleArea>
+          <ul className="divide-y">
+            {visibleQuestions.map(q => (
+              <li key={q.id} className="flex items-start gap-2 p-4">
+                <div className="min-w-0 flex-1 break-words">
+                  <p className="font-medium">{q.question}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    <span className="sr-only">Answer: </span>
+                    {q.correct_answer}
+                  </p>
+                  {!filterCategory && <p className="mt-2 inline-block rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{q.category}</p>}
+                </div>
+                <Button variant="ghost" size="icon" aria-label="Edit question" onClick={() => setModal({ kind: "editQuestion", question: q })}>
+                  <FiEdit2 aria-hidden />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Delete question" onClick={() => setModal({ kind: "deleteQuestion", question: q })}>
+                  <FiTrash2 aria-hidden />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
 
-        {!questions.length && <p>No questions yet. Add one, or import a CSV.</p>}
-
-        <ul className="question">
-          {visibleQuestions.map(q => (
-            <QuestionCardRow key={q.id}>
-              <div>
-                <p>
-                  <strong>Q: </strong>
-                  {q.question}
-                </p>
-                <p>
-                  <strong>A: </strong>
-                  {q.correct_answer}
-                </p>
-              </div>
-              <BtnContainer>
-                <button aria-label="Edit question" onClick={() => setModal({ kind: "editQuestion", question: q })}>
-                  <FiEdit />
-                </button>
-                <button aria-label="Delete question" onClick={() => setModal({ kind: "deleteQuestion", question: q })}>
-                  <FiTrash2 />
-                </button>
-              </BtnContainer>
-            </QuestionCardRow>
-          ))}
-        </ul>
-      </Section>
-
-      {modal && <Backdrop closeModalHandler={closeModalHandler} />}
       {modal?.kind === "deleteCategory" && (
         <DeleteCategoryModal tgtCategory={modal.category} closeModalHandler={closeModalHandler} onSaved={onSaved} />
       )}
@@ -287,7 +197,7 @@ const ManagePage = () => {
       {modal?.kind === "editQuestion" && (
         <EditQuestionModal tgtQuestion={modal.question} categories={categories} closeModalHandler={closeModalHandler} onSaved={onSaved} />
       )}
-    </Section>
+    </>
   )
 }
 

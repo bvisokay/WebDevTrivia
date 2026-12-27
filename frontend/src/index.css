@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* The theme is stored on <body data-theme="light|dark"> (set in index.html before first paint, then by ThemeToggle). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Colour roles. Components use these through utilities such as bg-card or text-muted-foreground. */
+body {
+  --background: #f6f7fb;
+  --foreground: #14212b;
+  --card: #ffffff;
+  --muted: #eceff5;
+  --muted-foreground: #526071;
+  --border: #dce1ea;
+  --input: #8390a2;
+  --primary: #5661ff;
+  --primary-hover: #434de0;
+  --link: #434de0;
+  --accent: #eceeff;
+  --ring: #5661ff;
+  --success: #15803d;
+  --success-surface: #e4f7ea;
+  --danger: #c62828;
+  --danger-surface: #fdebeb;
+}
+
+body[data-theme="dark"] {
+  --background: #101b23;
+  --foreground: #eef2f6;
+  --card: #182730;
+  --muted: #22343f;
+  --muted-foreground: #a6b4c0;
+  --border: #2c404d;
+  --input: #687f8f;
+  --link: #aab0ff;
+  --accent: #29325c;
+  --ring: #aab0ff;
+  --success: #6ee7a0;
+  --success-surface: #143a2a;
+  --danger: #ff9b9b;
+  --danger-surface: #452328;
+}
+
+html:has(body[data-theme="dark"]) {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

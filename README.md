@@ -4,7 +4,7 @@
 
 ## Tech Stack (v2)
 
-- **Frontend** (`frontend/`): Vite, React 19, TypeScript, React Router, styled-components 6, Vitest
+- **Frontend** (`frontend/`): Vite, React 19, TypeScript, React Router, Tailwind CSS 4, Radix Dialog, Vitest
 - **Backend** (`backend/`): FastAPI, SQLAlchemy 2, Alembic, SQLite, argon2 password hashing, pytest
 - **Deploy** (`deploy/`): Nginx serves the static build and proxies `/api/` to uvicorn (systemd), on Rocky Linux 10
 

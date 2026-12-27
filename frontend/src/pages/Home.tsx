@@ -8,7 +8,8 @@ import ResultsCard from "../components/ResultsCard"
 import LoadingError from "../components/LoadingError"
 import QuestionCard from "../components/QuestionCard/QuestionCard"
 import OptionsModal from "../components/OptionsModal/OptionsModal"
-import { BtnPrimary, ResetBtn } from "../styles/GlobalComponents/Button"
+import Button from "../components/ui/Button"
+import Loading from "../components/ui/Loading"
 import type { AnswerObject, QuestionsState } from "../lib/types"
 
 const Home = () => {
@@ -24,6 +25,9 @@ const Home = () => {
 
   const appDispatch = useAppDispatch()
   const appState = useAppState()
+
+  // Leaving mid-game ends it, so coming back shows the start screen instead of an empty page
+  useEffect(() => () => appDispatch({ type: "gameReset" }), [appDispatch])
 
   const startGameHandler = async () => {
     setLoadingError(false)
@@ -100,38 +104,45 @@ const Home = () => {
 
   return (
     <>
-      {appState.gameOver && !loading && <StartBtns startGameHandler={() => void startGameHandler()} setSettingsOpen={setSettingsOpen} />}
-
-      {playing && !finished && <ResetBtn onClick={resetBtnHandler}>Reset</ResetBtn>}
-
-      {finished && (
-        <ResetBtn autoFocus onClick={resetBtnHandler}>
-          Home
-        </ResetBtn>
-      )}
-
-      {finished && <ResultsCard score={score} />}
-
       {loadingError && <LoadingError />}
 
-      {loading && <h2>Loading Questions...</h2>}
+      {appState.gameOver && !loading && <StartBtns startGameHandler={() => void startGameHandler()} setSettingsOpen={setSettingsOpen} />}
+
+      {loading && <Loading label="Loading Questions..." />}
 
       {playing && (
-        <QuestionCard
-          score={score}
-          questionNr={number + 1}
-          totalQuestions={appState.selectedTotalQs}
-          question={questions[number].question}
-          answers={questions[number].answers}
-          userAnswer={userAnswers[number]}
-          callback={checkAnswer}
-        />
-      )}
+        <div className="mx-auto w-full max-w-2xl space-y-6">
+          {finished && (
+            <ResultsCard score={score}>
+              <Button autoFocus onClick={resetBtnHandler}>
+                Home
+              </Button>
+            </ResultsCard>
+          )}
 
-      {playing && userAnswers.length === number + 1 && number !== appState.selectedTotalQs - 1 && (
-        <BtnPrimary ref={nextQuestionBtnRef} onClick={nextQuestion}>
-          Next Question
-        </BtnPrimary>
+          <QuestionCard
+            score={score}
+            questionNr={number + 1}
+            totalQuestions={appState.selectedTotalQs}
+            question={questions[number].question}
+            answers={questions[number].answers}
+            userAnswer={userAnswers[number]}
+            callback={checkAnswer}
+          />
+
+          {!finished && (
+            <div className="flex min-h-12 items-center justify-between">
+              <Button variant="ghost" onClick={resetBtnHandler}>
+                Reset
+              </Button>
+              {userAnswers.length === number + 1 && (
+                <Button size="lg" ref={nextQuestionBtnRef} onClick={nextQuestion}>
+                  Next Question
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {settingsOpen && <OptionsModal saveSettingsHandler={saveSettingsHandler} closeSettingsHandler={closeSettingsHandler} />}

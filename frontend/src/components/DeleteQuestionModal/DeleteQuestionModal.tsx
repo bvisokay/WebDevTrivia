@@ -2,8 +2,8 @@ import { useState } from "react"
 import { api, errorMessages } from "../../api/client"
 import { useFlash } from "../../store/GlobalContext"
 import type { Question } from "../../lib/types"
-import { BtnSmall } from "../../styles/GlobalComponents/Button"
-import { Modal } from "../../styles/GlobalComponents"
+import Button from "../ui/Button"
+import Dialog from "../ui/Dialog"
 
 interface DeleteQuestionModalProps {
   tgtQuestion: Question
@@ -29,18 +29,18 @@ const DeleteQuestionModal = ({ tgtQuestion, closeModalHandler, onSaved }: Delete
   }
 
   return (
-    <Modal role="alertdialog" aria-modal="true">
-      <p>Are you sure you want to delete this question?</p>
-      <p>
-        <em>{tgtQuestion.question}</em>
-      </p>
-      <BtnSmall autoFocus onClick={closeModalHandler}>
-        Cancel
-      </BtnSmall>
-      <BtnSmall onClick={() => void deleteHandler()} disabled={busy}>
-        Confirm
-      </BtnSmall>
-    </Modal>
+    <Dialog role="alertdialog" title="Delete Question?" onClose={closeModalHandler}>
+      <p className="break-words">{tgtQuestion.question}</p>
+      <p className="mt-2 text-muted-foreground">This action cannot be undone.</p>
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="outline" autoFocus onClick={closeModalHandler}>
+          Cancel
+        </Button>
+        <Button variant="danger" onClick={() => void deleteHandler()} disabled={busy}>
+          {busy ? "Deleting..." : "Delete"}
+        </Button>
+      </div>
+    </Dialog>
   )
 }
 

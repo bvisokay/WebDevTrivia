@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { FormControl, LiveValidateMessage } from "../../styles/GlobalComponents"
-import { BtnPrimary } from "../../styles/GlobalComponents/Button"
+import { inputClass } from "../../lib/ui"
+import Button from "../ui/Button"
+import Field from "../ui/Field"
 
 export type PasswordChange = { oldPassword: string; newPassword: string }
 
@@ -32,35 +33,36 @@ const ProfileForm = ({ onChangePassword }: ProfileFormProps) => {
   }
 
   return (
-    <form onSubmit={e => void submitHandler(e)}>
-      <FormControl>
-        <label htmlFor="old-password">Old Password</label>
-        <input
-          id="old-password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={oldPassword}
-          onChange={e => setOldPassword(e.target.value)}
-          placeholder="Old password"
-        />
-      </FormControl>
-      <FormControl>
-        <label htmlFor="new-password">New Password</label>
-        <input
-          id="new-password"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={newPassword}
-          onChange={e => setNewPassword(e.target.value)}
-          placeholder="New password"
-        />
-        {error && <LiveValidateMessage>{error}</LiveValidateMessage>}
-      </FormControl>
-      <BtnPrimary type="submit" disabled={saving}>
+    <form onSubmit={e => void submitHandler(e)} className="space-y-5">
+      <Field id="old-password" label="Old Password">
+        {props => (
+          <input
+            {...props}
+            type="password"
+            autoComplete="current-password"
+            required
+            className={inputClass}
+            value={oldPassword}
+            onChange={e => setOldPassword(e.target.value)}
+          />
+        )}
+      </Field>
+      <Field id="new-password" label="New Password" error={error}>
+        {props => (
+          <input
+            {...props}
+            type="password"
+            autoComplete="new-password"
+            required
+            className={inputClass}
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+          />
+        )}
+      </Field>
+      <Button type="submit" disabled={saving}>
         {saving ? "Saving..." : "Change Password"}
-      </BtnPrimary>
+      </Button>
     </form>
   )
 }

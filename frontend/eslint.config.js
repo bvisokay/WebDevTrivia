@@ -17,8 +17,8 @@ export default tseslint.config(
     }
   },
   {
-    // context modules export a provider plus hooks; *Styles files export styled components
-    files: ["src/store/**", "src/auth/**", "src/test/**", "**/*.test.tsx", "**/*Styles.ts*"],
+    // context modules export a provider plus hooks
+    files: ["src/store/**", "src/auth/**", "src/test/**", "**/*.test.tsx"],
     rules: { "react-refresh/only-export-components": "off" }
   }
 )

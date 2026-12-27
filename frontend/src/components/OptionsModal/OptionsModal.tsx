@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { BackDrop, SettingsPanel } from "./OptionsModalStyles"
-import { BtnPrimary } from "../../styles/GlobalComponents/Button"
-import { SectionTitle, FormControl, SectionText } from "../../styles/GlobalComponents"
+import Button from "../ui/Button"
+import Dialog from "../ui/Dialog"
+import Field from "../ui/Field"
+import { inputClass } from "../../lib/ui"
 import { useAppDispatch, useAppState } from "../../store/GlobalContext"
 import { api } from "../../api/client"
 import type { Category } from "../../lib/types"
@@ -31,22 +32,19 @@ const OptionsModal = ({ saveSettingsHandler, closeSettingsHandler }: OptionsModa
   }, [])
 
   return (
-    <BackDrop>
-      <SettingsPanel role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <SectionTitle id="settings-title">Settings</SectionTitle>
-        {loadError && <SectionText>Categories could not be loaded.</SectionText>}
-        {!categories && !loadError && <SectionText>Loading...</SectionText>}
-        {categories && (
-          <form onSubmit={saveSettingsHandler}>
-            <FormControl>
-              <label htmlFor="category">Category</label>
+    <Dialog title="Settings" onClose={closeSettingsHandler}>
+      {loadError && <p>Categories could not be loaded.</p>}
+      {!categories && !loadError && <p className="text-muted-foreground">Loading...</p>}
+      {categories && (
+        <form onSubmit={saveSettingsHandler} className="space-y-5">
+          <Field id="category" label="Category">
+            {props => (
               <select
+                {...props}
                 autoFocus
-                id="category"
+                className={inputClass}
                 value={appState.selectedCategoryId ?? "all"}
-                onChange={e =>
-                  appDispatch({ type: "setSelectedCategory", value: e.target.value === "all" ? null : Number(e.target.value) })
-                }
+                onChange={e => appDispatch({ type: "setSelectedCategory", value: e.target.value === "all" ? null : Number(e.target.value) })}
               >
                 <option value="all">All</option>
                 {categories.map(category => (
@@ -55,12 +53,14 @@ const OptionsModal = ({ saveSettingsHandler, closeSettingsHandler }: OptionsModa
                   </option>
                 ))}
               </select>
-            </FormControl>
+            )}
+          </Field>
 
-            <FormControl>
-              <label htmlFor="numQ">Number of Questions</label>
+          <Field id="numQ" label="Number of Questions">
+            {props => (
               <select
-                id="numQ"
+                {...props}
+                className={inputClass}
                 value={appState.selectedTotalQs}
                 onChange={e => appDispatch({ type: "setSelectedTotalQs", value: Number(e.target.value) })}
               >
@@ -70,23 +70,25 @@ const OptionsModal = ({ saveSettingsHandler, closeSettingsHandler }: OptionsModa
                   </option>
                 ))}
               </select>
-            </FormControl>
+            )}
+          </Field>
 
-            <div className="btn-container">
-              <BtnPrimary type="submit">Start</BtnPrimary>
-              <BtnPrimary type="button" onClick={closeSettingsHandler}>
-                Cancel
-              </BtnPrimary>
-            </div>
-          </form>
-        )}
-        {loadError && (
-          <BtnPrimary type="button" onClick={closeSettingsHandler}>
-            Close
-          </BtnPrimary>
-        )}
-      </SettingsPanel>
-    </BackDrop>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={closeSettingsHandler}>
+              Cancel
+            </Button>
+            <Button type="submit">Start</Button>
+          </div>
+        </form>
+      )}
+      {loadError && (
+        <div className="mt-6 flex justify-end">
+          <Button variant="outline" onClick={closeSettingsHandler}>
+            Cancel
+          </Button>
+        </div>
+      )}
+    </Dialog>
   )
 }
 

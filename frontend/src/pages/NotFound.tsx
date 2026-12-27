@@ -1,30 +1,18 @@
 import { Link } from "react-router"
-import styled from "styled-components"
-import { SectionTitle, SectionNarrow, SectionDivider, SectionText } from "../styles/GlobalComponents"
-
-const FlexParent = styled.div`
-  display: flex;
-  height: 400px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-`
+import { linkClass } from "../lib/ui"
 
 const NotFoundPage = () => {
   return (
-    <SectionNarrow>
-      <FlexParent>
-        <SectionTitle>Not Found</SectionTitle>
-        <SectionDivider />
-        <SectionText>
-          Head back to the{" "}
-          <Link to="/" className="with-color">
-            homepage
-          </Link>{" "}
-          for a fresh start.
-        </SectionText>
-      </FlexParent>
-    </SectionNarrow>
+    <section className="m-auto text-center">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Not Found</h1>
+      <p className="mt-4 text-lg text-muted-foreground">
+        Head back to the{" "}
+        <Link to="/" className={linkClass}>
+          homepage
+        </Link>{" "}
+        for a fresh start.
+      </p>
+    </section>
   )
 }
 export default NotFoundPage

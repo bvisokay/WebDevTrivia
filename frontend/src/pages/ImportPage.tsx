@@ -1,12 +1,10 @@
-import { Link } from "react-router"
 import Import from "../components/Import"
+import PageHeader from "../components/ui/PageHeader"
 
 const ImportPage = () => {
   return (
-    <div>
-      <div style={{ padding: "1rem 0" }}>
-        <Link to="/manage"> &#8592; Back to Manage</Link>
-      </div>
+    <div className="mx-auto w-full max-w-2xl">
+      <PageHeader title="Import Questions" back={{ to: "/manage", label: "Back to Manage" }} />
       <Import />
     </div>
   )

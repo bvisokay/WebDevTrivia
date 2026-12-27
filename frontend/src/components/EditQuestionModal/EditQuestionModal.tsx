@@ -3,8 +3,10 @@ import { api, errorMessages } from "../../api/client"
 import { LIMITS, validateAnswers } from "../../lib/util"
 import { useFlash } from "../../store/GlobalContext"
 import type { Category, Question } from "../../lib/types"
-import { BtnSmall } from "../../styles/GlobalComponents/Button"
-import { FormControl, SectionTitle, Modal } from "../../styles/GlobalComponents"
+import { inputClass, textareaClass } from "../../lib/ui"
+import Button from "../ui/Button"
+import Dialog from "../ui/Dialog"
+import Field from "../ui/Field"
 
 interface EditQuestionModalProps {
   tgtQuestion: Question
@@ -60,41 +62,40 @@ const EditQuestionModal = ({ tgtQuestion, categories, closeModalHandler, onSaved
   }
 
   return (
-    <Modal role="dialog" aria-modal="true" aria-labelledby="edit-question-title">
-      <SectionTitle id="edit-question-title">Edit Question</SectionTitle>
-      <div>
-        <FormControl>
-          <label htmlFor="edit-category">Category</label>
-          <select autoFocus id="edit-category" value={categoryId} onChange={e => setCategoryId(Number(e.target.value))}>
-            {categories.map(category => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </FormControl>
-        <FormControl>
-          <label htmlFor="edit-question">Question</label>
-          <textarea id="edit-question" rows={3} value={question} onChange={e => setQuestion(e.target.value)} />
-        </FormControl>
-        <FormControl>
-          <label htmlFor="edit-correct">Correct Answer</label>
-          <input id="edit-correct" type="text" value={correct} onChange={e => setCorrect(e.target.value)} />
-        </FormControl>
+    <Dialog title="Edit Question" onClose={closeModalHandler}>
+      <div className="space-y-4">
+        <Field id="edit-category" label="Category">
+          {props => (
+            <select {...props} autoFocus className={inputClass} value={categoryId} onChange={e => setCategoryId(Number(e.target.value))}>
+              {categories.map(category => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field id="edit-question" label="Question">
+          {props => <textarea {...props} rows={3} className={textareaClass} value={question} onChange={e => setQuestion(e.target.value)} />}
+        </Field>
+        <Field id="edit-correct" label="Correct Answer">
+          {props => <input {...props} type="text" className={inputClass} value={correct} onChange={e => setCorrect(e.target.value)} />}
+        </Field>
         {incorrect.map((answer, i) => (
-          <FormControl key={i}>
-            <label htmlFor={`edit-incorrect-${i}`}>Incorrect Answer {i + 1}</label>
-            <input id={`edit-incorrect-${i}`} type="text" value={answer} onChange={e => setIncorrectAt(i, e.target.value)} />
-          </FormControl>
+          <Field key={i} id={`edit-incorrect-${i}`} label={`Incorrect Answer ${i + 1}`}>
+            {props => <input {...props} type="text" className={inputClass} value={answer} onChange={e => setIncorrectAt(i, e.target.value)} />}
+          </Field>
         ))}
       </div>
-      <div>
-        <BtnSmall onClick={closeModalHandler}>Cancel</BtnSmall>
-        <BtnSmall onClick={() => void editHandler()} disabled={saving}>
-          {saving ? "Saving..." : "Confirm"}
-        </BtnSmall>
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="outline" onClick={closeModalHandler}>
+          Cancel
+        </Button>
+        <Button onClick={() => void editHandler()} disabled={saving}>
+          {saving ? "Saving..." : "Save"}
+        </Button>
       </div>
-    </Modal>
+    </Dialog>
   )
 }
 

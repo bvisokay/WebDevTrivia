@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent, { PointerEventsCheckLevel } from "@testing-library/user-event"
 import { mockApi, renderApp } from "./test/utils"
 
 const ADMIN = { id: 1, email: "admin@example.com", role: "admin" }
@@ -93,5 +93,77 @@ describe("playing a game", () => {
     renderApp("/")
     await userEvent.click(await screen.findByRole("button", { name: "Start Quiz" }))
     expect(await screen.findByText("No Questions for that category")).toBeInTheDocument()
+  })
+
+  it("returns to the start screen after leaving a game", async () => {
+    mockApi(url => {
+      if (url === "/api/auth/me") return { status: 401, body: {} }
+      if (url.startsWith("/api/quiz")) return { body: QUIZ }
+    })
+    renderApp("/")
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Start Quiz" }))
+    await screen.findByText("Largest heading?")
+    await user.click(screen.getByRole("link", { name: "About" }))
+    await user.click(screen.getByRole("link", { name: "Play" }))
+    expect(screen.getByRole("button", { name: "Start Quiz" })).toBeInTheDocument()
+  })
+})
+
+describe("dialogs", () => {
+  it("starts a game with the chosen settings", async () => {
+    const fetchMock = mockApi(url => {
+      if (url === "/api/auth/me") return { status: 401, body: {} }
+      if (url === "/api/categories") return { body: [{ id: 7, name: "css", question_count: 12 }] }
+      if (url.startsWith("/api/quiz")) return { body: QUIZ }
+    })
+    renderApp("/")
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Settings" }))
+    await user.selectOptions(await screen.findByLabelText("Category"), "css (12)")
+    await user.selectOptions(screen.getByLabelText("Number of Questions"), "10")
+    await user.click(screen.getByRole("button", { name: "Start" }))
+    expect(await screen.findByText("Largest heading?")).toBeInTheDocument()
+    const quizUrl = fetchMock.mock.calls.map(([u]) => String(u)).find(u => u.startsWith("/api/quiz"))
+    expect(quizUrl).toContain("amount=10")
+    expect(quizUrl).toContain("7")
+  })
+
+  it("closes on Escape and returns focus to the button that opened it", async () => {
+    mockApi(url => {
+      if (url === "/api/auth/me") return { status: 401, body: {} }
+      if (url === "/api/categories") return { body: [] }
+    })
+    renderApp("/")
+    const user = userEvent.setup()
+    const opener = await screen.findByRole("button", { name: "Settings" })
+    await user.click(opener)
+    expect(await screen.findByRole("dialog", { name: "Settings" })).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it("keeps the dialog open when a message is dismissed, then deletes", async () => {
+    let failing = true
+    mockApi((url, init) => {
+      if (url === "/api/auth/me") return { body: ADMIN }
+      if (url === "/api/categories") return { body: [{ id: 1, name: "html", question_count: 0 }] }
+      if (url === "/api/questions") return { body: [] }
+      if (url === "/api/categories/1" && init.method === "DELETE") return failing ? { status: 500, body: {} } : { status: 204 }
+    })
+    renderApp("/manage")
+    // CSS is not loaded in tests, so the pointer-events class on messages has no effect here
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never })
+    await user.click(await screen.findByRole("button", { name: "Delete html" }))
+    const dialog = screen.getByRole("alertdialog", { name: "Delete Category?" })
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }))
+    await user.click(await screen.findByRole("button", { name: "close message" }))
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+
+    failing = false
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }))
+    expect(await screen.findByText("Category 'html' deleted")).toBeInTheDocument()
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 })

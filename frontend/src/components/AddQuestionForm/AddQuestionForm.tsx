@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Link, useNavigate } from "react-router"
+import { Link } from "react-router"
 import { useImmerReducer } from "use-immer"
 import { api, errorMessages } from "../../api/client"
 import { LIMITS, validateAnswers } from "../../lib/util"
@@ -9,8 +9,11 @@ import { useFlash } from "../../store/GlobalContext"
 import type { Category } from "../../lib/types"
 
 // styles
-import { SectionTitle, FormControl, SectionNarrow, LiveValidateMessage } from "../../styles/GlobalComponents"
-import { BtnPrimary, BtnSmall } from "../../styles/GlobalComponents/Button"
+import { inputClass, linkClass, textareaClass } from "../../lib/ui"
+import Button from "../ui/Button"
+import Card from "../ui/Card"
+import Field from "../ui/Field"
+import PageHeader from "../ui/PageHeader"
 
 // Parent component is pages/AddQuestion, which loads the categories.
 
@@ -202,7 +205,6 @@ interface AddQuestionFormPropTypes {
 const AddQuestionForm = ({ categories }: AddQuestionFormPropTypes) => {
   const CategoryInputRef = useRef<HTMLSelectElement>(null)
   const flash = useFlash()
-  const navigate = useNavigate()
   const [state, dispatch] = useImmerReducer(ourReducer, initialState)
 
   useEffect(() => {
@@ -236,114 +238,104 @@ const AddQuestionForm = ({ categories }: AddQuestionFormPropTypes) => {
   }
 
   return (
-    <>
-      <div style={{ padding: "1rem 0" }}>
-        <Link to="/manage"> &#8592; Back to Manage</Link>
-      </div>
-      <SectionNarrow>
-        <SectionTitle>Add New Question</SectionTitle>
-        <form onSubmit={newQuestionHandler}>
-          <FormControl>
-            <label className="split" htmlFor="">
-              Category
-              <BtnSmall type="button" onClick={() => void navigate("/manage/categories/new")} style={{ margin: "0 12px", fontSize: ".6rem" }}>
+    <div className="mx-auto w-full max-w-xl">
+      <PageHeader title="Add New Question" back={{ to: "/manage", label: "Back to Manage" }} />
+      <Card className="p-5 sm:p-6">
+        <form onSubmit={newQuestionHandler} className="space-y-5">
+          <Field
+            id="category"
+            label="Category"
+            error={state.category.hasErrors && state.category.message}
+            action={
+              <Link to="/manage/categories/new" className={linkClass}>
                 Add Category
-              </BtnSmall>
-            </label>
-            <select
-              autoFocus
-              onChange={e => {
-                dispatch({ type: "categoryImmediately", value: e.target.value })
-              }}
-              name="category"
-              id="category"
-              ref={CategoryInputRef}
-            >
-              <option value="">Make a Selection</option>
-
-              {categories.map(category => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-            {state.category.hasErrors && <LiveValidateMessage>{state.category.message}</LiveValidateMessage>}
-          </FormControl>
-
-          <FormControl>
-            <label htmlFor="">Question</label>
-            <textarea
-              value={state.question.value}
-              onChange={e => {
-                dispatch({ type: "questionImmediately", value: e.target.value })
-              }}
-              aria-label="Question"
-              name="question"
-              rows={3}
-              autoComplete="off"
-            />
-            {state.question.hasErrors && <LiveValidateMessage>{state.question.message}</LiveValidateMessage>}
-          </FormControl>
-          <FormControl>
-            <label htmlFor="correctAnswer">Correct Answer</label>
-            <input
-              value={state.correctAnswer.value}
-              onChange={e => {
-                dispatch({ type: "correctAnswerImmediately", value: e.target.value })
-              }}
-              aria-label="Correct Answer"
-              name="correctAnswer"
-              type="text"
-              autoComplete="off"
-            />
-            {state.correctAnswer.hasErrors && <LiveValidateMessage>{state.correctAnswer.message}</LiveValidateMessage>}
-          </FormControl>
-          <FormControl>
-            <label htmlFor="incorrectAnswer1">Incorrect Answer 1</label>
-            <input
-              value={state.incorrectAnswer1.value}
-              onChange={e => {
-                dispatch({ type: "incorrectAnswer1Immediately", value: e.target.value })
-              }}
-              aria-label="incorrectAnswer1"
-              name="incorrectAnswer1"
-              type="text"
-              autoComplete="off"
-            />
-            {state.incorrectAnswer1.hasErrors && <LiveValidateMessage>{state.incorrectAnswer1.message}</LiveValidateMessage>}
-          </FormControl>
-          <FormControl>
-            <label htmlFor="">Incorrect Answer 2</label>
-            <input
-              value={state.incorrectAnswer2.value}
-              onChange={e => {
-                dispatch({ type: "incorrectAnswer2Immediately", value: e.target.value })
-              }}
-              aria-label="incorrectAnswer2"
-              name="incorrectAnswer2"
-              type="text"
-              autoComplete="off"
-            />
-            {state.incorrectAnswer2.hasErrors && <LiveValidateMessage>{state.incorrectAnswer2.message}</LiveValidateMessage>}
-          </FormControl>
-          <FormControl>
-            <label htmlFor="">Incorrect Answer 3</label>
-            <input
-              value={state.incorrectAnswer3.value}
-              onChange={e => {
-                dispatch({ type: "incorrectAnswer3Immediately", value: e.target.value })
-              }}
-              aria-label="incorrectAnswer3"
-              name="incorrectAnswer3"
-              type="text"
-              autoComplete="off"
-            />
-            {state.incorrectAnswer3.hasErrors && <LiveValidateMessage>{state.incorrectAnswer3.message}</LiveValidateMessage>}
-          </FormControl>
-          <BtnPrimary type="submit" disabled={state.isSaving}>{state.isSaving ? "Saving..." : "Submit"}</BtnPrimary>
+              </Link>
+            }
+          >
+            {props => (
+              <select
+                {...props}
+                autoFocus
+                className={inputClass}
+                value={state.category.value}
+                onChange={e => dispatch({ type: "categoryImmediately", value: e.target.value })}
+                ref={CategoryInputRef}
+              >
+                <option value="">Make a Selection</option>
+                {categories.map(category => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field id="question" label="Question" error={state.question.hasErrors && state.question.message}>
+            {props => (
+              <textarea
+                {...props}
+                className={textareaClass}
+                value={state.question.value}
+                onChange={e => dispatch({ type: "questionImmediately", value: e.target.value })}
+                rows={3}
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field id="correctAnswer" label="Correct Answer" error={state.correctAnswer.hasErrors && state.correctAnswer.message}>
+            {props => (
+              <input
+                {...props}
+                className={inputClass}
+                value={state.correctAnswer.value}
+                onChange={e => dispatch({ type: "correctAnswerImmediately", value: e.target.value })}
+                type="text"
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field id="incorrectAnswer1" label="Incorrect Answer 1" error={state.incorrectAnswer1.hasErrors && state.incorrectAnswer1.message}>
+            {props => (
+              <input
+                {...props}
+                className={inputClass}
+                value={state.incorrectAnswer1.value}
+                onChange={e => dispatch({ type: "incorrectAnswer1Immediately", value: e.target.value })}
+                type="text"
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field id="incorrectAnswer2" label="Incorrect Answer 2" error={state.incorrectAnswer2.hasErrors && state.incorrectAnswer2.message}>
+            {props => (
+              <input
+                {...props}
+                className={inputClass}
+                value={state.incorrectAnswer2.value}
+                onChange={e => dispatch({ type: "incorrectAnswer2Immediately", value: e.target.value })}
+                type="text"
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field id="incorrectAnswer3" label="Incorrect Answer 3" error={state.incorrectAnswer3.hasErrors && state.incorrectAnswer3.message}>
+            {props => (
+              <input
+                {...props}
+                className={inputClass}
+                value={state.incorrectAnswer3.value}
+                onChange={e => dispatch({ type: "incorrectAnswer3Immediately", value: e.target.value })}
+                type="text"
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Button type="submit" disabled={state.isSaving}>
+            {state.isSaving ? "Saving..." : "Add Question"}
+          </Button>
         </form>
-      </SectionNarrow>
-    </>
+      </Card>
+    </div>
   )
 }
 

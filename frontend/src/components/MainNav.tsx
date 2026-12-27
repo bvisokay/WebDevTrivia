@@ -1,105 +1,12 @@
-import { Link, useNavigate } from "react-router"
-import { BiHelpCircle } from "react-icons/bi"
+import { Link, NavLink, useNavigate } from "react-router"
+import { FiHelpCircle } from "react-icons/fi"
 import { useAuth } from "../auth/AuthContext"
+import { buttonClass, cn } from "../lib/ui"
+import Button from "./ui/Button"
 import ThemeToggle from "./ThemeToggle"
 
-// styles
-import styled from "styled-components"
-import { breakpoints } from "../styles/breakpoints"
-
-const NavContainer = styled.nav`
-  ul {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    align-items: center;
-
-    @media ${breakpoints.sm} {
-      flex-direction: row;
-      flex-wrap: nowrap;
-    }
-
-    li {
-      text-align: center;
-      white-space: nowrap;
-      display: block;
-      width: 100%;
-
-      @media ${breakpoints.sm} {
-        flex-direction: row;
-      }
-    }
-
-    a {
-      display: block;
-      &:hover {
-        cursor: pointer;
-      }
-      &:visited {
-        color: var(--color-text-primary);
-        text-decoration: none;
-      }
-    }
-
-    button.main-nav__btn {
-      border: none;
-      background-color: transparent;
-      color: var(--color-text-primary);
-      font-family: var(--font-primary);
-      font-size: 1rem;
-      margin: 0;
-
-      &:hover {
-        cursor: pointer;
-      }
-    }
-
-    li,
-    li > a,
-    button.main-nav__btn {
-      padding: 0.25rem 0.5rem;
-      color: var(--color-text-primary);
-    }
-  }
-`
-
-const NavIconContainer = styled.div`
-  display: flex;
-  padding: 0.5rem 0;
-
-  @media ${breakpoints.sm} {
-    padding: 0;
-  }
-
-  .link-icon {
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    color: var(--text-color);
-    cursor: pointer;
-    font-size: 1.6rem;
-    margin: 0;
-    position: relative;
-    text-align: center;
-    text-transform: uppercase;
-    white-space: nowrap;
-
-    @media ${breakpoints.sm} {
-    }
-
-    @media ${breakpoints.md} {
-    }
-
-    &:focus {
-      outline-offset: 2px;
-    }
-    &:focus:not(:focus-visible) {
-      outline: none;
-    }
-  }
-`
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  buttonClass({ variant: "ghost", size: "sm" }, cn(isActive && "bg-muted"))
 
 const MainNav = () => {
   const navigate = useNavigate()
@@ -111,32 +18,28 @@ const MainNav = () => {
   }
 
   return (
-    <NavContainer>
-      <ul>
-        {user && (
-          <>
-            <li>
-              <Link to="/manage">Manage</Link>
-            </li>
-            <li>
-              <Link to="/profile">Dashboard</Link>
-            </li>
-            <li>
-              <button className="main-nav__btn" onClick={() => void logoutHandler()}>
-                Logout
-              </button>
-            </li>
-          </>
-        )}
-
-        <NavIconContainer>
-          <ThemeToggle />
-          <Link to="/support" className="link-icon" aria-label="Support" title="Support">
-            <BiHelpCircle />
-          </Link>
-        </NavIconContainer>
-      </ul>
-    </NavContainer>
+    <>
+      {user && (
+        // On small screens the admin links take their own row under the site name
+        <nav aria-label="Admin" className="order-last -mx-3 mt-2 flex w-full gap-1 sm:order-none sm:mx-0 sm:mt-0 sm:w-auto">
+          <NavLink to="/manage" className={navLinkClass}>
+            Manage
+          </NavLink>
+          <NavLink to="/profile" className={navLinkClass}>
+            Dashboard
+          </NavLink>
+          <Button variant="ghost" size="sm" onClick={() => void logoutHandler()}>
+            Logout
+          </Button>
+        </nav>
+      )}
+      <div className="flex gap-1">
+        <ThemeToggle />
+        <Link to="/support" className={buttonClass({ variant: "ghost", size: "icon" })} aria-label="Support" title="Support">
+          <FiHelpCircle aria-hidden />
+        </Link>
+      </div>
+    </>
   )
 }
 

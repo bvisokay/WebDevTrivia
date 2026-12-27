@@ -1,23 +1,9 @@
 import { useState } from "react"
-import styled from "styled-components"
-import { IoWarning } from "react-icons/io5"
 import { api, errorMessages } from "../../api/client"
 import { useFlash } from "../../store/GlobalContext"
 import type { Category } from "../../lib/types"
-import { BtnSmall } from "../../styles/GlobalComponents/Button"
-import { Modal } from "../../styles/GlobalComponents"
-
-const ModalTitle = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 0.5rem;
-  svg {
-    font-size: 1.25rem;
-    color: orangered;
-    margin-right: 0.5rem;
-  }
-`
+import Button from "../ui/Button"
+import Dialog from "../ui/Dialog"
 
 interface DeleteCategoryModalProps {
   tgtCategory: Category
@@ -44,23 +30,21 @@ const DeleteCategoryModal = ({ tgtCategory, closeModalHandler, onSaved }: Delete
   }
 
   return (
-    <Modal role="alertdialog" aria-modal="true">
-      <ModalTitle>
-        <IoWarning />
-        <strong>Delete Category?</strong>
-      </ModalTitle>
+    <Dialog role="alertdialog" title="Delete Category?" onClose={closeModalHandler}>
       <p>
         Delete &apos;{tgtCategory.name}&apos;
         {count === 0 ? "" : count === 1 ? " and the one question in it" : ` and all ${count} questions in it`}?
       </p>
-      <p>This action cannot be undone.</p>
-      <BtnSmall autoFocus onClick={closeModalHandler}>
-        Cancel
-      </BtnSmall>
-      <BtnSmall onClick={() => void confirmDeleteHandler()} disabled={busy}>
-        Confirm
-      </BtnSmall>
-    </Modal>
+      <p className="mt-2 text-muted-foreground">This action cannot be undone.</p>
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="outline" autoFocus onClick={closeModalHandler}>
+          Cancel
+        </Button>
+        <Button variant="danger" onClick={() => void confirmDeleteHandler()} disabled={busy}>
+          {busy ? "Deleting..." : "Delete"}
+        </Button>
+      </div>
+    </Dialog>
   )
 }
 

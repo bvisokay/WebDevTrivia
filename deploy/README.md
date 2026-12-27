@@ -112,6 +112,10 @@ On your own machine, in the project:
 
 ```bash
 (cd frontend && npm ci)      # first time, or when dependencies change
+# build manually (delete existing frontend dist/ directory if it exists)
+npm run build
+
+# alternatively
 deploy/bin/deploy-frontend user@server "$SITE"
 ```
 
